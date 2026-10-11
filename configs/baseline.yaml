@@ -1,0 +1,55 @@
+# O2 reference AutoML experiment. Paths are relative to the repository root.
+project:
+  name: budget-aware-automl-bank-marketing
+  experiment_prefix: o2_flaml
+
+dataset:
+  # This is the supplied, unmodified primary dataset. The alternate enriched
+  # bank-additional-full.csv file can be selected here for a separate study.
+  path: bank/bank-full.csv
+  delimiter: ";"
+  target_column: y
+  allowed_target_values: ["no", "yes"]
+  excluded_features: ["duration"]
+  expected_columns:
+    - age
+    - job
+    - marital
+    - education
+    - default
+    - balance
+    - housing
+    - loan
+    - contact
+    - day
+    - month
+    - duration
+    - campaign
+    - pdays
+    - previous
+    - poutcome
+    - y
+
+split:
+  train_size: 0.64
+  validation_size: 0.16
+  test_size: 0.20
+  stratify: true
+  seed: 42
+
+preprocessing:
+  scale_numeric: false
+  categorical_imputer: most_frequent
+  numeric_imputer: median
+
+baseline:
+  # Change this to 60, 120, or 300 (or another positive value) before a run.
+  time_budget_seconds: 60
+  metric: roc_auc
+  estimator_list: [lrl1, lrl2, rf, extra_tree]
+  n_jobs: -1
+  max_iter: null
+
+results:
+  root_dir: results
+  save_plots: true

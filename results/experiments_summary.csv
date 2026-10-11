@@ -1,0 +1,2 @@
+experiment_id,dataset,task,seed,budget,model,hyperparameters,validation_score,test_accuracy,test_precision,test_recall,test_f1,test_roc_auc,calibration_error,runtime,cpu_usage,memory_usage,energy,number_of_trials
+o2_flaml_20260921T072120Z_24f74c59,bank-marketing,binary_classification,42,60.0,rf,"{""n_estimators"": 41, ""max_features"": 0.2525619276664976, ""max_leaves"": 447, ""criterion"": ""entropy""}",0.80581,0.8934,0.64687,0.19565,0.30044,0.80601,0.01082,60.201,369.06,304.84,,16

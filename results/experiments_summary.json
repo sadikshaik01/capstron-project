@@ -1,0 +1,23 @@
+[
+  {
+    "budget": 60.0,
+    "calibration_error": 0.01082,
+    "cpu_usage": 369.06,
+    "dataset": "bank-marketing",
+    "energy": null,
+    "experiment_id": "o2_flaml_20260921T072120Z_24f74c59",
+    "hyperparameters": "{\"n_estimators\": 41, \"max_features\": 0.2525619276664976, \"max_leaves\": 447, \"criterion\": \"entropy\"}",
+    "memory_usage": 304.84,
+    "model": "rf",
+    "number_of_trials": 16,
+    "runtime": 60.201,
+    "seed": 42,
+    "task": "binary_classification",
+    "test_accuracy": 0.8934,
+    "test_f1": 0.30044,
+    "test_precision": 0.64687,
+    "test_recall": 0.19565,
+    "test_roc_auc": 0.80601,
+    "validation_score": 0.80581
+  }
+]

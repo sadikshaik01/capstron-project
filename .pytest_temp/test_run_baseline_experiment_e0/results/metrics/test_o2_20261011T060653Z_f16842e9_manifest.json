@@ -1,0 +1,92 @@
+{
+  "artifacts": {
+    "config": "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\logs\\test_o2_20261011T060653Z_f16842e9\\config.yaml",
+    "flaml_log": "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\logs\\test_o2_20261011T060653Z_f16842e9\\flaml.log",
+    "manifest": "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\metrics\\test_o2_20261011T060653Z_f16842e9_manifest.json",
+    "metrics": "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\metrics\\test_o2_20261011T060653Z_f16842e9.json",
+    "model": "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\models\\test_o2_20261011T060653Z_f16842e9.joblib",
+    "plots": "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\plots\\test_o2_20261011T060653Z_f16842e9",
+    "predictions": "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\predictions\\test_o2_20261011T060653Z_f16842e9_test_predictions.csv",
+    "root": "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results",
+    "search_history": "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\logs\\test_o2_20261011T060653Z_f16842e9\\search_history.json"
+  },
+  "configuration": {
+    "baseline": {
+      "estimator_list": [
+        "lrl1",
+        "rf"
+      ],
+      "metric": "roc_auc",
+      "n_jobs": 1,
+      "time_budget_seconds": 2.0
+    },
+    "dataset": {
+      "delimiter": ";",
+      "excluded_features": [
+        "duration"
+      ],
+      "path": "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\sample_bank.csv",
+      "target_column": "y"
+    },
+    "project": {
+      "experiment_prefix": "test_o2",
+      "name": "test-project"
+    },
+    "results": {
+      "root_dir": "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results",
+      "save_plots": true
+    },
+    "split": {
+      "seed": 42,
+      "stratify": true,
+      "test_size": 0.2,
+      "train_size": 0.64,
+      "validation_size": 0.16
+    }
+  },
+  "dataset": {
+    "excluded_features": [
+      "duration"
+    ],
+    "features_out_count": 35,
+    "path": "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\sample_bank.csv",
+    "target_column": "y",
+    "target_distribution": {
+      "no": 120,
+      "yes": 30
+    },
+    "test_rows": 30,
+    "total_columns": 17,
+    "total_rows": 150,
+    "train_rows": 96,
+    "validation_rows": 24
+  },
+  "experiment_id": "test_o2_20261011T060653Z_f16842e9",
+  "plots_generated": [
+    "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\plots\\test_o2_20261011T060653Z_f16842e9\\test_performance.png",
+    "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\plots\\test_o2_20261011T060653Z_f16842e9\\confusion_matrix.png",
+    "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\plots\\test_o2_20261011T060653Z_f16842e9\\calibration_curve.png",
+    "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\plots\\test_o2_20261011T060653Z_f16842e9\\resource_usage.png",
+    "C:\\bank+marketing\\.pytest_temp\\test_run_baseline_experiment_e0\\results\\plots\\test_o2_20261011T060653Z_f16842e9\\validation_score_vs_search_time.png"
+  ],
+  "project": {
+    "experiment_prefix": "test_o2",
+    "name": "test-project"
+  },
+  "software": {
+    "machine": "AMD64",
+    "package_versions": {
+      "flaml": "2.7.0",
+      "joblib": "1.6.0",
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.3",
+      "pandas": "2.3.3",
+      "psutil": "7.2.2",
+      "pyyaml": "6.0.3",
+      "scikit_learn": "1.7.2"
+    },
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_implementation": "CPython",
+    "python_version": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]"
+  }
+}

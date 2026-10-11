@@ -1,0 +1,14 @@
+# Supported on Python 3.11+.
+# The experiment records the resolved package versions in every run manifest.
+pandas>=2.1,<3.0
+numpy>=1.26,<3.0
+scikit-learn>=1.4,<1.8
+# The base FLAML wheel does not expose ``flaml.automl.AutoML``.  The O2
+# reference baseline requires this optional component and its supported model
+# dependencies.
+FLAML[automl]>=2.1,<3.0
+matplotlib>=3.8,<4.0
+pytest>=8.0,<9.0
+psutil>=5.9,<8.0
+joblib>=1.3,<2.0
+PyYAML>=6.0,<7.0

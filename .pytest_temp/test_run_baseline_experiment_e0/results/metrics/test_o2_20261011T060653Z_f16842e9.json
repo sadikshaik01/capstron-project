@@ -1,0 +1,197 @@
+{
+  "best_estimator": "lrl1",
+  "best_hyperparameters": {
+    "C": 1.0
+  },
+  "best_validation_score": 0.7052631578947369,
+  "calibration": {
+    "binning": "uniform_width_over_[0,1]",
+    "bins": [
+      {
+        "absolute_gap": null,
+        "count": 0,
+        "index": 0,
+        "lower_bound": 0.0,
+        "mean_predicted_probability": null,
+        "observed_frequency": null,
+        "upper_bound": 0.1
+      },
+      {
+        "absolute_gap": 0.1443072375275796,
+        "count": 1,
+        "index": 1,
+        "lower_bound": 0.1,
+        "mean_predicted_probability": 0.1443072375275796,
+        "observed_frequency": 0.0,
+        "upper_bound": 0.2
+      },
+      {
+        "absolute_gap": 0.1697480290331602,
+        "count": 11,
+        "index": 2,
+        "lower_bound": 0.2,
+        "mean_predicted_probability": 0.2606571199422511,
+        "observed_frequency": 0.09090909090909091,
+        "upper_bound": 0.30000000000000004
+      },
+      {
+        "absolute_gap": 0.3567568894125659,
+        "count": 4,
+        "index": 3,
+        "lower_bound": 0.30000000000000004,
+        "mean_predicted_probability": 0.3567568894125659,
+        "observed_frequency": 0.0,
+        "upper_bound": 0.4
+      },
+      {
+        "absolute_gap": 0.14830234208824694,
+        "count": 10,
+        "index": 4,
+        "lower_bound": 0.4,
+        "mean_predicted_probability": 0.44830234208824693,
+        "observed_frequency": 0.3,
+        "upper_bound": 0.5
+      },
+      {
+        "absolute_gap": 0.10648562297131081,
+        "count": 3,
+        "index": 5,
+        "lower_bound": 0.5,
+        "mean_predicted_probability": 0.5601810436953558,
+        "observed_frequency": 0.6666666666666666,
+        "upper_bound": 0.6000000000000001
+      },
+      {
+        "absolute_gap": 0.6468934377853552,
+        "count": 1,
+        "index": 6,
+        "lower_bound": 0.6000000000000001,
+        "mean_predicted_probability": 0.6468934377853552,
+        "observed_frequency": 0.0,
+        "upper_bound": 0.7000000000000001
+      },
+      {
+        "absolute_gap": null,
+        "count": 0,
+        "index": 7,
+        "lower_bound": 0.7000000000000001,
+        "mean_predicted_probability": null,
+        "observed_frequency": null,
+        "upper_bound": 0.8
+      },
+      {
+        "absolute_gap": null,
+        "count": 0,
+        "index": 8,
+        "lower_bound": 0.8,
+        "mean_predicted_probability": null,
+        "observed_frequency": null,
+        "upper_bound": 0.9
+      },
+      {
+        "absolute_gap": null,
+        "count": 0,
+        "index": 9,
+        "lower_bound": 0.9,
+        "mean_predicted_probability": null,
+        "observed_frequency": null,
+        "upper_bound": 1.0
+      }
+    ],
+    "expected_calibration_error": 0.1962645614041454,
+    "n_bins": 10,
+    "positive_label": "yes"
+  },
+  "experiment_id": "test_o2_20261011T060653Z_f16842e9",
+  "number_of_trials": 1,
+  "quality_under_budget": 0.705263,
+  "search_regret": {
+    "best_score": 0.705263,
+    "definition": "max(0, reference_score - best_score_so_far)",
+    "final_regret": 0.0,
+    "objective": "maximize",
+    "points": [
+      {
+        "best_score": 0.705263,
+        "elapsed_seconds": 0.0158,
+        "regret": 0.0,
+        "score": 0.705263,
+        "trial": 1
+      }
+    ],
+    "reference_score": 0.705263,
+    "reference_source": "hindsight_best_in_supplied_history"
+  },
+  "telemetry": {
+    "cpu_count_logical": 12,
+    "cpu_count_physical": 10,
+    "end_memory_mb": 209.69,
+    "end_time_epoch": 1791698815.6383,
+    "energy": {
+      "energy_joules": null,
+      "is_measured": false,
+      "method": "none",
+      "notes": "Direct hardware energy counters are not available on this platform (Windows AMD64). Energy measurement is omitted to prevent fabricating artificial telemetry.",
+      "status": "hardware_unsupported"
+    },
+    "mean_cpu_percent": 83.47,
+    "peak_cpu_percent": 100.2,
+    "peak_memory_mb": 209.69,
+    "platform_processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "platform_system": "Windows",
+    "samples_count": 9,
+    "start_memory_mb": 208.99,
+    "start_time_epoch": 1791698813.593996,
+    "wall_clock_seconds": 2.035
+  },
+  "test_metrics": {
+    "accuracy": 0.8,
+    "average": "binary",
+    "confusion_matrix": [
+      [
+        22,
+        2
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "f1": 0.4,
+    "labels": [
+      "no",
+      "yes"
+    ],
+    "positive_label": "yes",
+    "precision": 0.5,
+    "recall": 0.3333333333333333,
+    "roc_auc": 0.75,
+    "roc_auc_status": "computed",
+    "support": 30
+  },
+  "validation_metrics": {
+    "accuracy": 0.7916666666666666,
+    "average": "binary",
+    "confusion_matrix": [
+      [
+        17,
+        2
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "f1": 0.4444444444444444,
+    "labels": [
+      "no",
+      "yes"
+    ],
+    "positive_label": "yes",
+    "precision": 0.5,
+    "recall": 0.4,
+    "roc_auc": 0.7052631578947369,
+    "roc_auc_status": "computed",
+    "support": 24
+  }
+}

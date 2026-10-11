@@ -1,0 +1,23 @@
+[
+  {
+    "budget": 2.0,
+    "calibration_error": 0.19626,
+    "cpu_usage": 83.47,
+    "dataset": "bank-marketing",
+    "energy": null,
+    "experiment_id": "test_o2_20261011T060653Z_f16842e9",
+    "hyperparameters": "{\"C\": 1.0}",
+    "memory_usage": 209.69,
+    "model": "lrl1",
+    "number_of_trials": 1,
+    "runtime": 2.035,
+    "seed": 42,
+    "task": "binary_classification",
+    "test_accuracy": 0.8,
+    "test_f1": 0.4,
+    "test_precision": 0.5,
+    "test_recall": 0.33333,
+    "test_roc_auc": 0.75,
+    "validation_score": 0.70526
+  }
+]
