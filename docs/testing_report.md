@@ -2,8 +2,8 @@
 
 **Review:** In-Term Review 3 (October 2026)  
 **Execution Command:** `.\.venv\Scripts\python.exe -m pytest -v`  
-**Total Tests:** 36 automated unit & integration tests  
-**Pass Rate:** **100% (36 passed in 12.96 seconds)**  
+**Total Tests:** 41 automated unit, integration, boundary, and negative tests  
+**Pass Rate:** **100% (41 passed in 30.07 seconds)**  
 
 ---
 
@@ -17,10 +17,11 @@
 | `tests/test_config.py` | YAML validation, split ratios sum to 1.0, software metadata capture | 4 | **4 PASSED** |
 | `tests/test_telemetry.py` | CPU/RAM background sampling, honest unsupported hardware energy abstraction | 2 | **2 PASSED** |
 | `tests/test_metrics.py` | Accuracy, Precision, Recall, F1, ROC-AUC, PR-AUC, ECE, Regret, Stability | 5 | **5 PASSED** |
+| `tests/test_multifidelity.py` | Candidate sampling, Successive Halving rungs, Early Stopping, Pareto dominance, constraints, threshold tuning, end-to-end multi-fidelity | 8 | **8 PASSED** |
 | `tests/test_artifacts.py` | JSON serialization, Joblib model saving, diagnostic plots generation | 4 | **4 PASSED** |
 | `tests/test_baseline.py` | End-to-end integration test of O2 FLAML reference baseline pipeline | 1 | **1 PASSED** |
-| `tests/test_multifidelity.py` | Candidate sampling, Successive Halving rungs, Early Stopping, Pareto dominance, constraints, threshold tuning, end-to-end multi-fidelity | 8 | **8 PASSED** |
-| **TOTAL** | **Full Project Verification Suite** | **36** | **36 PASSED (100%)** |
+| `tests/test_failures_and_boundaries.py` | Negative budget/fidelity rejection, injected candidate crash resilience, infeasible constraints degraded mode, unequal budget comparison detection, honest recording without inflation | 5 | **5 PASSED** |
+| **TOTAL** | **Full Project Verification Suite** | **41** | **41 PASSED (100%)** |
 
 ---
 

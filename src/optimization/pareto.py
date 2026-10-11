@@ -68,17 +68,29 @@ def compute_energy_carbon_proxy(
     runtime_seconds: float,
     mean_cpu_percent: float,
     *,
+    logical_cpu_count: Optional[int] = None,
     idle_power_watts: float = 15.0,
     max_tdp_watts: float = 65.0,
     grid_carbon_intensity_g_per_kwh: float = 475.0,
 ) -> tuple[float, float, dict[str, Any]]:
     """Estimate proxy energy and carbon when hardware energy counters are unsupported.
 
+    Notes on CPU utilization:
+        psutil.Process.cpu_percent() measures cumulative CPU usage across all active
+        threads, which can exceed 100.0% on multi-core systems (e.g. 400% on a 4+ core CPU).
+        To prevent multi-threaded workloads from artificially saturating the TDP linear model
+        at 100% power prematurely, utilization is normalized by the system's logical core count:
+            cpu_fraction = mean_cpu_percent / (100.0 * logical_cpu_count)
+        clamped to [0.0, 1.0].
+
     Returns:
         tuple: (estimated_joules, estimated_co2_grams, metadata_dict)
     """
-    # CPU usage fraction normalized across logical cores
-    cpu_fraction = min(1.0, max(0.0, mean_cpu_percent / 100.0))
+    if logical_cpu_count is None or logical_cpu_count <= 0:
+        import psutil
+        logical_cpu_count = psutil.cpu_count(logical=True) or 1
+
+    cpu_fraction = min(1.0, max(0.0, float(mean_cpu_percent) / (100.0 * float(logical_cpu_count))))
     estimated_power_watts = idle_power_watts + (max_tdp_watts - idle_power_watts) * cpu_fraction
     estimated_joules = max(0.0, estimated_power_watts * runtime_seconds)
     kwh = estimated_joules / (3600.0 * 1000.0)
@@ -89,10 +101,16 @@ def compute_energy_carbon_proxy(
         "status": "proxy_estimated",
         "method": "tdp_cpu_proxy_model",
         "assumptions": {
+            "logical_cpu_count": logical_cpu_count,
             "idle_power_watts": idle_power_watts,
             "max_tdp_watts": max_tdp_watts,
             "grid_carbon_intensity_g_per_kwh": grid_carbon_intensity_g_per_kwh,
         },
+        "limitations": [
+            "Hardware energy counters (RAPL/IPMI) were unsupported on the runtime platform.",
+            "Values are modeled software proxy estimates derived from TDP and CPU utilization.",
+            "Actual hardware energy consumption may differ based on DRAM, dynamic voltage/frequency scaling, and peripheral power.",
+        ],
     }
     return round(estimated_joules, 4), round(co2_grams, 6), metadata
 

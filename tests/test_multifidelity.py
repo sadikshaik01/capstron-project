@@ -188,11 +188,23 @@ def test_empty_feasible_set_handling() -> None:
 
 
 def test_energy_carbon_proxy_estimation() -> None:
-    joules, grams, meta = compute_energy_carbon_proxy(runtime_seconds=10.0, mean_cpu_percent=50.0)
+    joules, grams, meta = compute_energy_carbon_proxy(runtime_seconds=10.0, mean_cpu_percent=50.0, logical_cpu_count=4)
     assert joules > 0.0
     assert grams > 0.0
     assert meta["is_measured"] is False
     assert meta["status"] == "proxy_estimated"
+    assert "limitations" in meta
+
+    # Test multi-core CPU% > 100% does not exceed max TDP and is normalized
+    # 200% on a 4-core machine is 50% utilization: power = 15 + (65 - 15) * 0.5 = 40W -> 400J
+    j_multicore, _, _ = compute_energy_carbon_proxy(
+        runtime_seconds=10.0,
+        mean_cpu_percent=200.0,
+        logical_cpu_count=4,
+        idle_power_watts=15.0,
+        max_tdp_watts=65.0,
+    )
+    assert round(j_multicore, 1) == 400.0
 
 
 def test_threshold_optimization_improves_recall() -> None:

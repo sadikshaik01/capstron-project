@@ -30,7 +30,7 @@
 | **Constrained Pareto Selection** | O4 | [`src/optimization/pareto.py`](file:///c:/bank+marketing/src/optimization/pareto.py) | `tests/test_multifidelity.py` | **VERIFIED WORKING** | Frontier extraction, rejection audits |
 | **Transparent Energy/Carbon Proxy** | O4 | [`src/optimization/pareto.py`](file:///c:/bank+marketing/src/optimization/pareto.py) | `tests/test_multifidelity.py` | **VERIFIED WORKING** | CPU TDP proxy model (Joules & g CO2) |
 | **Model & Decision Explainability** | O4 | [`src/experiments/explainability.py`](file:///c:/bank+marketing/src/experiments/explainability.py) | `tests/test_multifidelity.py` | **VERIFIED WORKING** | Permutation importance & trade-offs |
-| **Decision Threshold Optimization** | O4 | [`src/experiments/explainability.py`](file:///c:/bank+marketing/src/experiments/explainability.py) | `tests/test_multifidelity.py` | **VERIFIED WORKING** | Recall improved from 19.5% to 47.4% |
+| **Decision Threshold Optimization** | O4 | [`src/experiments/explainability.py`](file:///c:/bank+marketing/src/experiments/explainability.py) | `tests/test_multifidelity.py` | **VERIFIED WORKING** | Validation threshold tuning recovers recall (Baseline 56.1%, MF 47.5%) |
 | **End-to-End Multi-Fidelity Run** | O4 | [`src/experiments/multifidelity_experiment.py`](file:///c:/bank+marketing/src/experiments/multifidelity_experiment.py) | `tests/test_multifidelity.py` | **VERIFIED WORKING** | `o3_multifidelity_20261011T064029Z_a3d7789e` |
 
 ---
