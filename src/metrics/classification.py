@@ -16,6 +16,7 @@ from typing import Any, Iterable, Sequence
 import numpy as np
 from sklearn.metrics import (
     accuracy_score,
+    average_precision_score,
     confusion_matrix,
     f1_score,
     precision_score,
@@ -149,6 +150,8 @@ class ClassificationMetricResult:
     support: int
     average: str
     positive_label: Any
+    pr_auc: float | None = None
+    pr_auc_status: str = "not_provided"
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serializable representation suitable for results JSON."""
@@ -160,6 +163,8 @@ class ClassificationMetricResult:
             "f1": self.f1,
             "roc_auc": self.roc_auc,
             "roc_auc_status": self.roc_auc_status,
+            "pr_auc": self.pr_auc,
+            "pr_auc_status": self.pr_auc_status,
             "confusion_matrix": self.confusion_matrix,
             "labels": _to_builtin(self.labels),
             "support": self.support,
@@ -240,13 +245,17 @@ def compute_classification_metrics(
 
     roc_auc: float | None = None
     roc_auc_status = "not_provided"
+    pr_auc: float | None = None
+    pr_auc_status = "not_provided"
     true_labels = _unique_labels(true_values.tolist())
     if y_score is not None:
         if len(true_labels) < 2:
             roc_auc_status = "undefined_single_class_target"
+            pr_auc_status = "undefined_single_class_target"
         elif len(true_labels) == 2:
             if not _contains_label(true_labels, resolved_positive_label):
                 roc_auc_status = "undefined_positive_label_absent_from_target"
+                pr_auc_status = "undefined_positive_label_absent_from_target"
             else:
                 score_vector = _score_vector_for_positive_label(
                     y_score,
@@ -257,6 +266,7 @@ def compute_classification_metrics(
                 )
                 if score_vector is None:
                     roc_auc_status = "undefined_unaligned_score_columns"
+                    pr_auc_status = "undefined_unaligned_score_columns"
                 else:
                     try:
                         binary_target = np.asarray(
@@ -265,6 +275,11 @@ def compute_classification_metrics(
                         )
                         roc_auc = float(roc_auc_score(binary_target, score_vector))
                         roc_auc_status = "computed"
+                        try:
+                            pr_auc = float(average_precision_score(binary_target, score_vector))
+                            pr_auc_status = "computed"
+                        except ValueError:
+                            pr_auc_status = "undefined_invalid_scores"
                     except ValueError:
                         roc_auc_status = "undefined_invalid_scores"
         else:
@@ -300,6 +315,8 @@ def compute_classification_metrics(
         f1=f1,
         roc_auc=roc_auc,
         roc_auc_status=roc_auc_status,
+        pr_auc=pr_auc,
+        pr_auc_status=pr_auc_status,
         confusion_matrix=[[int(value) for value in row] for row in matrix.tolist()],
         labels=[_to_builtin(label) for label in observed_labels],
         support=int(true_values.shape[0]),

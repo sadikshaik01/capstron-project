@@ -38,6 +38,9 @@ def test_classification_metrics_standard_binary() -> None:
     assert round(res["f1"], 4) == round(2 * 1.0 * 0.5 / (1.0 + 0.5), 4)
     assert res["roc_auc"] is not None
     assert res["roc_auc"] > 0.5
+    assert res["pr_auc"] is not None
+    assert res["pr_auc"] > 0.5
+    assert res["pr_auc_status"] == "computed"
     assert res["confusion_matrix"] == [[3, 0], [1, 1]]
 
 

@@ -61,5 +61,29 @@
     "test_recall": 0.19187,
     "test_roc_auc": 0.80079,
     "validation_score": 0.80736
+  },
+  {
+    "budget": 60.0,
+    "calibration_error": 0.01408,
+    "carbon_proxy_grams": 0.002589,
+    "cpu_usage": 349.3,
+    "dataset": "bank-marketing",
+    "energy_proxy_joules": 19.6235,
+    "experiment_id": "o3_multifidelity_20261011T064029Z_a3d7789e",
+    "hyperparameters": "{\"n_estimators\": 30, \"max_depth\": 19, \"min_samples_split\": 10, \"min_samples_leaf\": 4, \"max_features\": 0.5, \"criterion\": \"gini\"}",
+    "memory_usage": 229.2,
+    "model": "rf",
+    "number_of_trials": 22,
+    "runtime": 14.785,
+    "seed": 42,
+    "task": "multifidelity_pareto_optimization",
+    "test_accuracy": 0.89583,
+    "test_f1": 0.34855,
+    "test_f1_optimal_thresh": 0.47673,
+    "test_precision": 0.64948,
+    "test_recall": 0.23819,
+    "test_recall_optimal_thresh": 0.47448,
+    "test_roc_auc": 0.79715,
+    "validation_score": 0.7948
   }
 ]

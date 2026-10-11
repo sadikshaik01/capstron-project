@@ -1,0 +1,422 @@
+"""End-to-end Multi-Fidelity Optimization & Constrained Selection Experiment Runner.
+
+Orchestrates the complete Review-3 proposed pipeline:
+1. Validates and preprocesses data with zero test leakage.
+2. Runs Successive Halving multi-fidelity search with early stopping.
+3. Evaluates Pareto trade-offs (quality vs. runtime vs. resource cost).
+4. Conducts constrained selection and rejection auditing.
+5. Performs permutation explainability and validation-derived threshold optimization.
+6. Evaluates the selected pipeline strictly once on the held-out test split.
+7. Persists comprehensive, reproducible experimental artifacts.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from pathlib import Path
+import time
+from typing import Any, Mapping, Optional, Sequence
+import uuid
+
+import numpy as np
+import pandas as pd
+
+from src.data.loader import load_dataset
+from src.data.preprocessing import fit_transform_splits
+from src.data.splitter import split_dataset
+from src.data.validator import validate_bank_marketing_dataset
+from src.experiments.artifacts import (
+    create_artifact_paths,
+    save_model,
+    save_predictions,
+    to_jsonable,
+    write_json,
+)
+from src.experiments.config import (
+    collect_software_metadata,
+    create_experiment_id,
+    load_config,
+    resolve_repo_path,
+)
+from src.experiments.explainability import (
+    compute_permutation_feature_importance,
+    generate_explainable_selection_report,
+    optimize_decision_threshold,
+)
+from src.experiments.telemetry import TelemetryTracker
+from src.metrics.calibration import compute_expected_calibration_error
+from src.metrics.classification import evaluate_classification
+from src.metrics.regret import calculate_search_regret, quality_under_budget
+from src.optimization.interfaces import SearchBudget
+from src.optimization.pareto import (
+    ModelCandidate,
+    compute_energy_carbon_proxy,
+    constrained_pareto_selection,
+)
+from src.optimization.space import create_estimator_from_config
+from src.optimization.successive_halving import SuccessiveHalvingController
+
+logger = logging.getLogger("experiments.multifidelity")
+
+
+def run_multifidelity_experiment(
+    config_input: str | Path | Mapping[str, Any] = "configs/baseline.yaml",
+    *,
+    repo_root: str | Path = ".",
+    budget_seconds: Optional[float] = 60.0,
+    seed: Optional[int] = 42,
+    n_initial_candidates: int = 12,
+    growth_factor: float = 2.0,
+    min_fidelity: float = 0.125,
+    estimator_list: Optional[Sequence[str]] = ("rf", "extra_tree", "lrl1", "lrl2"),
+    selection_strategy: str = "knee_point",
+    constraints: Optional[Mapping[str, Any]] = None,
+    verbose: int = 1,
+) -> dict[str, Any]:
+    """Execute the full reproducible O3 Multi-Fidelity Optimization experiment."""
+    root_path = Path(repo_root).resolve()
+
+    # 1. Load base configuration
+    if isinstance(config_input, (str, Path)):
+        config_path = resolve_repo_path(config_input, root_path)
+        cfg = load_config(config_path)
+    else:
+        cfg = dict(config_input)
+
+    time_budget = float(budget_seconds if budget_seconds is not None else cfg["baseline"]["time_budget_seconds"])
+    random_seed = int(seed if seed is not None else cfg["split"]["seed"])
+    estimators = list(estimator_list or cfg["baseline"]["estimator_list"])
+    target_metric = str(cfg["baseline"].get("metric", "roc_auc"))
+    excluded_features = list(cfg["dataset"].get("excluded_features", ["duration"]))
+
+    # Experiment identifier
+    cfg["project"]["experiment_prefix"] = "o3_multifidelity"
+    exp_id = create_experiment_id(cfg)
+    results_root = resolve_repo_path(cfg["results"]["root_dir"], root_path)
+    paths = create_artifact_paths(results_root, exp_id)
+
+    logger.info("Starting O3 Multi-Fidelity experiment %s with budget %.1fs", exp_id, time_budget)
+
+    # 2. Load dataset
+    raw_data_rel = cfg["dataset"]["path"]
+    dataset_file = resolve_repo_path(raw_data_rel, root_path)
+    delimiter = str(cfg["dataset"].get("delimiter", ";"))
+    target_col = str(cfg["dataset"].get("target_column", "y"))
+
+    df = load_dataset(dataset_file, target_column=target_col, delimiter=delimiter)
+
+    # 3. Validate dataset schema
+    val_report = validate_bank_marketing_dataset(df)
+    val_report.raise_for_errors()
+
+    # 4. Create 64/16/20 Stratified Split
+    train_size = float(cfg["split"]["train_size"])
+    validation_size = float(cfg["split"]["validation_size"])
+    test_size = float(cfg["split"]["test_size"])
+
+    split = split_dataset(
+        df,
+        target_column=target_col,
+        train_size=train_size,
+        validation_size=validation_size,
+        test_size=test_size,
+        random_state=random_seed,
+    )
+    split.assert_no_overlap()
+    split.assert_target_is_excluded()
+
+    # 5. Preprocess features (fit strictly on train)
+    scale_numeric = bool(cfg.get("preprocessing", {}).get("scale_numeric", False))
+    prepared = fit_transform_splits(
+        split,
+        excluded_features=excluded_features,
+        scale_numeric=scale_numeric,
+    )
+
+    # 6. Run Successive Halving Multi-Fidelity Optimizer
+    controller = SuccessiveHalvingController(
+        X_train=prepared.X_train,
+        y_train=prepared.y_train,
+        X_val=prepared.X_val,
+        y_val=prepared.y_val,
+        min_fidelity=min_fidelity,
+        max_fidelity=1.0,
+        growth_factor=growth_factor,
+        n_initial_candidates=n_initial_candidates,
+        estimator_list=estimators,
+        metric=target_metric,
+        random_state=random_seed,
+        n_jobs=-1,
+    )
+
+    search_budget = SearchBudget(wall_clock_seconds=time_budget)
+    search_result = controller.run(search_budget)
+
+    # 7. Convert evaluations to ModelCandidates with Energy/Carbon proxies
+    model_candidates: list[ModelCandidate] = []
+    by_candidate: dict[str, list[Any]] = {}
+
+    for ev in search_result.evaluations:
+        by_candidate.setdefault(ev.candidate_id, []).append(ev)
+
+    for cand_id, ev_list in by_candidate.items():
+        # Highest fidelity evaluation for this candidate
+        best_ev = max(ev_list, key=lambda e: e.fidelity.get("training_fraction", 0.0))
+        rm = best_ev.resource_measurements
+
+        # Compute transparent energy/carbon proxy
+        j_est, co2_est, _ = compute_energy_carbon_proxy(
+            runtime_seconds=best_ev.elapsed_seconds,
+            mean_cpu_percent=rm.get("mean_cpu_percent", 100.0),
+        )
+
+        model_candidates.append(
+            ModelCandidate(
+                candidate_id=cand_id,
+                estimator_name=rm.get("estimator_name", "unknown"),
+                hyperparameters=rm.get("hyperparameters", {}),
+                quality_scores={
+                    "roc_auc": best_ev.validation_score or 0.0,
+                    "pr_auc": rm.get("pr_auc") or 0.0,
+                    "f1": rm.get("f1") or 0.0,
+                },
+                cost_measurements={
+                    "wall_clock_seconds": best_ev.elapsed_seconds,
+                    "mean_cpu_percent": rm.get("mean_cpu_percent", 0.0),
+                    "peak_memory_mb": rm.get("peak_memory_mb", 0.0),
+                },
+                energy_proxy_joules=j_est,
+                carbon_proxy_grams=co2_est,
+                fidelity=best_ev.fidelity,
+            )
+        )
+
+    # 8. Constrained Pareto Model Selection
+    default_constraints = {"min_roc_auc": 0.70}
+    active_constraints = dict(constraints or default_constraints)
+
+    pareto_res = constrained_pareto_selection(
+        candidates=model_candidates,
+        constraints=active_constraints,
+        strategy=selection_strategy,
+        quality_metric=target_metric,
+        cost_metric="wall_clock_seconds",
+    )
+
+    selected_cand = pareto_res.selected_candidate
+    if not selected_cand:
+        # Fallback to best unconstrained candidate if constraints too strict
+        selected_cand = max(model_candidates, key=lambda c: c.quality_scores.get(target_metric, 0.0))
+
+    # Retrieve or refit selected model on full training set
+    winning_config = next(c for c in controller.candidate_configs if c.candidate_id == selected_cand.candidate_id)
+    final_estimator = create_estimator_from_config(winning_config, n_jobs=-1)
+    final_estimator.fit(prepared.X_train, prepared.y_train)
+
+    # 9. Evaluate on Validation Set
+    val_preds = final_estimator.predict(prepared.X_val)
+    val_probs = final_estimator.predict_proba(prepared.X_val)
+    val_classes = final_estimator.classes_.tolist()
+    pos_label = "yes" if "yes" in val_classes else val_classes[-1]
+    val_metrics = evaluate_classification(
+        y_true=prepared.y_val,
+        y_pred=val_preds,
+        y_score=val_probs,
+        score_labels=val_classes,
+        positive_label=pos_label,
+    )
+
+    # 10. Evaluate on Held-out Test Set (strictly once)
+    test_preds = final_estimator.predict(prepared.X_test)
+    test_probs = final_estimator.predict_proba(prepared.X_test)
+    test_metrics = evaluate_classification(
+        y_true=prepared.y_test,
+        y_pred=test_preds,
+        y_score=test_probs,
+        score_labels=val_classes,
+        positive_label=pos_label,
+    )
+
+    pos_idx = val_classes.index(pos_label)
+    test_pos_scores = test_probs[:, pos_idx]
+    val_pos_scores = val_probs[:, pos_idx]
+
+    # Calibration error
+    cal_result = compute_expected_calibration_error(
+        y_true=prepared.y_test,
+        probabilities=test_pos_scores,
+        positive_label=pos_label,
+        n_bins=10,
+    )
+
+    # 11. Permutation Feature Importance & Threshold Optimization
+    feat_imp = compute_permutation_feature_importance(
+        model=final_estimator,
+        X_val=prepared.X_val,
+        y_val=prepared.y_val,
+        feature_names=list(prepared.feature_names_out),
+        scoring="roc_auc",
+        n_repeats=5,
+        random_state=random_seed,
+    )
+
+    thresh_analysis = optimize_decision_threshold(
+        y_true=prepared.y_val,
+        y_probs=val_pos_scores,
+        metric="f1",
+        positive_label="yes",
+    )
+
+    # Evaluate test performance with optimal threshold
+    optimal_thresh = thresh_analysis["optimal_threshold"]
+    test_optimal_preds = np.where(test_pos_scores >= optimal_thresh, "yes", "no")
+    test_optimal_metrics = evaluate_classification(
+        y_true=prepared.y_test,
+        y_pred=test_optimal_preds,
+        y_score=test_probs,
+        score_labels=val_classes,
+        positive_label="yes",
+    )
+
+    # 12. Explainable selection report
+    explainability_report = generate_explainable_selection_report(
+        pareto_result=pareto_res,
+        feature_importance_report=feat_imp,
+        threshold_report=thresh_analysis,
+    )
+
+    # 13. Search History & Regret
+    search_history = []
+    cumulative_time = 0.0
+    for idx, ev in enumerate(search_result.evaluations, start=1):
+        cumulative_time += ev.elapsed_seconds
+        search_history.append(
+            {
+                "trial": idx,
+                "candidate_id": ev.candidate_id,
+                "elapsed_seconds": round(cumulative_time, 4),
+                "validation_score": ev.validation_score,
+                "fidelity": ev.fidelity,
+                "status": ev.resource_measurements.get("status", "EVALUATED"),
+            }
+        )
+
+    regret_res = calculate_search_regret(
+        [h for h in search_history if h["validation_score"] is not None],
+        objective="maximize",
+    )
+
+    # 14. Persist Artifacts
+    # Save Model Bundle
+    model_bundle = {
+        "estimator": final_estimator,
+        "selected_candidate_id": selected_cand.candidate_id,
+        "estimator_name": selected_cand.estimator_name,
+        "hyperparameters": selected_cand.hyperparameters,
+        "classes": val_classes,
+        "preprocessor": prepared.preprocessor,
+        "feature_names_in": list(prepared.input_features),
+        "feature_names_out": list(prepared.feature_names_out),
+        "optimal_decision_threshold": optimal_thresh,
+    }
+    save_model(paths["model"], model_bundle)
+
+    # Save Predictions CSV
+    pred_df = pd.DataFrame(
+        {
+            "true_label": prepared.y_test.values,
+            "predicted_label": test_preds,
+            "predicted_label_optimal_threshold": test_optimal_preds,
+            "probability_no": test_probs[:, val_classes.index("no")],
+            "probability_yes": test_pos_scores,
+        }
+    )
+    save_predictions(paths["predictions"], pred_df)
+
+    # Save Metrics JSON
+    compiled_metrics = {
+        "experiment_id": exp_id,
+        "algorithm": "SuccessiveHalving_MultiFidelity",
+        "selected_candidate": selected_cand.to_dict(),
+        "selection_strategy": selection_strategy,
+        "validation_metrics": val_metrics,
+        "test_metrics_default_threshold": test_metrics,
+        "test_metrics_optimal_threshold": test_optimal_metrics,
+        "calibration": cal_result.to_dict(),
+        "search_regret": regret_res.to_dict(),
+        "explainability": explainability_report,
+        "pareto_summary": {
+            "frontier_size": len(pareto_res.pareto_frontier),
+            "frontier_candidates": [c.candidate_id for c in pareto_res.pareto_frontier],
+        },
+        "budget_consumed": search_result.budget_consumed,
+    }
+    write_json(paths["metrics"], compiled_metrics)
+    write_json(paths["search_history"], search_history)
+
+    # Save Manifest JSON
+    manifest = {
+        "experiment_id": exp_id,
+        "pipeline": "O3_MultiFidelity_Pareto",
+        "configuration": {
+            "budget_seconds": time_budget,
+            "random_seed": random_seed,
+            "growth_factor": growth_factor,
+            "min_fidelity": min_fidelity,
+            "n_initial_candidates": n_initial_candidates,
+            "constraints": active_constraints,
+        },
+        "software": collect_software_metadata(),
+        "dataset_rows": len(df),
+        "artifacts": {k: str(v) for k, v in paths.items()},
+    }
+    write_json(paths["manifest"], manifest)
+
+    # 15. Append to experiments_summary.csv and .json
+    summary_record = {
+        "experiment_id": exp_id,
+        "dataset": "bank-marketing",
+        "task": "multifidelity_pareto_optimization",
+        "seed": random_seed,
+        "budget": time_budget,
+        "model": selected_cand.estimator_name,
+        "hyperparameters": json.dumps(selected_cand.hyperparameters),
+        "validation_score": round(val_metrics["roc_auc"], 5),
+        "test_accuracy": round(test_metrics["accuracy"], 5),
+        "test_precision": round(test_metrics["precision"], 5),
+        "test_recall": round(test_metrics["recall"], 5),
+        "test_f1": round(test_metrics["f1"], 5),
+        "test_roc_auc": round(test_metrics["roc_auc"], 5),
+        "test_recall_optimal_thresh": round(test_optimal_metrics["recall"], 5),
+        "test_f1_optimal_thresh": round(test_optimal_metrics["f1"], 5),
+        "calibration_error": round(cal_result.expected_calibration_error, 5),
+        "runtime": round(search_result.budget_consumed["wall_clock_seconds"], 3),
+        "cpu_usage": round(selected_cand.cost_measurements.get("mean_cpu_percent", 0.0), 2),
+        "memory_usage": round(selected_cand.cost_measurements.get("peak_memory_mb", 0.0), 2),
+        "energy_proxy_joules": selected_cand.energy_proxy_joules,
+        "carbon_proxy_grams": selected_cand.carbon_proxy_grams,
+        "number_of_trials": len(search_result.evaluations),
+    }
+
+    # Append to summary files
+    from src.experiments.baseline import append_summary_record
+    append_summary_record(results_root, summary_record)
+
+    logger.info(
+        "O3 Multi-Fidelity experiment %s finished: model=%s, test_roc_auc=%.4f (recall improved from %.3f to %.3f via optimal threshold %.3f)",
+        exp_id,
+        selected_cand.estimator_name,
+        test_metrics["roc_auc"],
+        test_metrics["recall"],
+        test_optimal_metrics["recall"],
+        optimal_thresh,
+    )
+
+    return {
+        "experiment_id": exp_id,
+        "summary": summary_record,
+        "metrics": compiled_metrics,
+        "paths": paths,
+        "manifest": manifest,
+    }

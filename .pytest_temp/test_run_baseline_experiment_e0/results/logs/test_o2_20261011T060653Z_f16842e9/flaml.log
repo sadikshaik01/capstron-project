@@ -1,2 +1,0 @@
-{"record_id": 0, "iter_per_learner": 1, "logged_metric": {"pred_time": 0.0}, "trial_time": 0.0, "wall_clock_time": 0.015808582305908203, "validation_loss": 0.2947368421052631, "config": {"C": 1.0}, "learner": "lrl1", "sample_size": 115}
-{"curr_best_record_id": 0}

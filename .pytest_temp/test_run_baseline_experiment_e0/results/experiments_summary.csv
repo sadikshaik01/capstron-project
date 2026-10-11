@@ -1,2 +1,0 @@
-experiment_id,dataset,task,seed,budget,model,hyperparameters,validation_score,test_accuracy,test_precision,test_recall,test_f1,test_roc_auc,calibration_error,runtime,cpu_usage,memory_usage,energy,number_of_trials
-test_o2_20261011T060653Z_f16842e9,bank-marketing,binary_classification,42,2.0,lrl1,"{""C"": 1.0}",0.70526,0.8,0.5,0.33333,0.4,0.75,0.19626,2.035,83.47,209.69,,1
