@@ -9,6 +9,13 @@ dataset:
   path: bank/bank-full.csv
   delimiter: ";"
   target_column: y
+  adapter: bank_marketing
+  metadata:
+    name: UCI Bank Marketing (bundled base dataset)
+    version: bank-full.csv bundled copy
+    source_url: null
+    license: citation requested in bank/bank-names.txt; formal licence not recorded
+    access_date: null
   allowed_target_values: ["no", "yes"]
   excluded_features: ["duration"]
   expected_columns:
@@ -47,7 +54,9 @@ baseline:
   time_budget_seconds: 60
   metric: roc_auc
   estimator_list: [lrl1, lrl2, rf, extra_tree]
-  n_jobs: -1
+  # Use a portable serial default; parallel workers require a writable shared
+  # joblib temp directory and are opt-in after environment verification.
+  n_jobs: 1
   max_iter: null
 
 results:

@@ -1,9 +1,4 @@
-"""Deliberately unimplemented contracts for the planned O3 extension.
-
-O2 must remain a stable reference. These types provide a narrow seam for a
-future multi-fidelity controller without adding early stopping or budget-aware
-selection to the current baseline.
-"""
+"""Typed contracts shared by the independently testable O3 subsystem."""
 
 from __future__ import annotations
 
@@ -32,6 +27,9 @@ class SearchResult:
     selected_candidate_id: str | None
     evaluations: Sequence[CandidateEvaluation]
     budget_consumed: Mapping[str, Any]
+    final_fidelity: float | None = None
+    completed_candidate_ids: Sequence[str] = ()
+    status: str = "completed"
 
 
 class SearchController(Protocol):

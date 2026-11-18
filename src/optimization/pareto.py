@@ -71,8 +71,11 @@ def compute_energy_carbon_proxy(
     logical_cpu_count: Optional[int] = None,
     idle_power_watts: float = 15.0,
     max_tdp_watts: float = 65.0,
-    grid_carbon_intensity_g_per_kwh: float = 475.0,
-) -> tuple[float, float, dict[str, Any]]:
+    grid_carbon_intensity_g_per_kwh: float | None = 475.0,
+    carbon_intensity_source: str | None = None,
+    carbon_intensity_region: str | None = None,
+    carbon_intensity_timestamp: str | None = None,
+) -> tuple[float, float | None, dict[str, Any]]:
     """Estimate proxy energy and carbon when hardware energy counters are unsupported.
 
     Notes on CPU utilization:
@@ -94,7 +97,11 @@ def compute_energy_carbon_proxy(
     estimated_power_watts = idle_power_watts + (max_tdp_watts - idle_power_watts) * cpu_fraction
     estimated_joules = max(0.0, estimated_power_watts * runtime_seconds)
     kwh = estimated_joules / (3600.0 * 1000.0)
-    co2_grams = max(0.0, kwh * grid_carbon_intensity_g_per_kwh)
+    co2_grams = (
+        max(0.0, kwh * float(grid_carbon_intensity_g_per_kwh))
+        if grid_carbon_intensity_g_per_kwh is not None
+        else None
+    )
 
     metadata = {
         "is_measured": False,
@@ -105,6 +112,9 @@ def compute_energy_carbon_proxy(
             "idle_power_watts": idle_power_watts,
             "max_tdp_watts": max_tdp_watts,
             "grid_carbon_intensity_g_per_kwh": grid_carbon_intensity_g_per_kwh,
+            "carbon_intensity_source": carbon_intensity_source,
+            "carbon_intensity_region": carbon_intensity_region,
+            "carbon_intensity_timestamp": carbon_intensity_timestamp,
         },
         "limitations": [
             "Hardware energy counters (RAPL/IPMI) were unsupported on the runtime platform.",
@@ -112,7 +122,8 @@ def compute_energy_carbon_proxy(
             "Actual hardware energy consumption may differ based on DRAM, dynamic voltage/frequency scaling, and peripheral power.",
         ],
     }
-    return round(estimated_joules, 4), round(co2_grams, 6), metadata
+    metadata["carbon_status"] = "proxy_estimated" if co2_grams is not None else "unavailable"
+    return round(estimated_joules, 4), (round(co2_grams, 6) if co2_grams is not None else None), metadata
 
 
 def check_candidate_constraints(
@@ -135,6 +146,10 @@ def check_candidate_constraints(
         val = candidate.quality_scores.get("pr_auc")
         if val is None or val < constraints["min_pr_auc"]:
             violations.append(f"pr_auc ({val}) < min_pr_auc ({constraints['min_pr_auc']})")
+    if "max_ece" in constraints:
+        val = candidate.quality_scores.get("ece")
+        if val is None or val > constraints["max_ece"]:
+            violations.append(f"ece ({val}) > max_ece ({constraints['max_ece']})")
 
     # Resource constraints (must be <= threshold)
     if "max_runtime_seconds" in constraints:
@@ -145,6 +160,18 @@ def check_candidate_constraints(
         val = candidate.cost_measurements.get("peak_memory_mb")
         if val is not None and val > constraints["max_memory_mb"]:
             violations.append(f"memory ({val}MB) > max_memory ({constraints['max_memory_mb']}MB)")
+    if "max_energy_proxy_joules" in constraints:
+        val = candidate.energy_proxy_joules
+        if val is None or val > constraints["max_energy_proxy_joules"]:
+            violations.append(
+                f"energy_proxy ({val}J) > max_energy_proxy_joules ({constraints['max_energy_proxy_joules']}J)"
+            )
+    if "max_carbon_proxy_grams" in constraints:
+        val = candidate.carbon_proxy_grams
+        if val is None or val > constraints["max_carbon_proxy_grams"]:
+            violations.append(
+                f"carbon_proxy ({val}g) > max_carbon_proxy_grams ({constraints['max_carbon_proxy_grams']}g)"
+            )
 
     return len(violations) == 0, violations
 
@@ -187,7 +214,7 @@ def extract_pareto_frontier(
             frontier.append(cand_a)
 
     # Sort frontier by quality descending
-    frontier.sort(key=lambda c: c.quality_scores.get(quality_metric, 0.0), reverse=True)
+    frontier.sort(key=lambda c: (-c.quality_scores.get(quality_metric, 0.0), c.candidate_id))
     return frontier
 
 
@@ -220,7 +247,7 @@ def select_knee_point(
         norm_c = (c - c_min) / c_range
         # Euclidean distance to utopian point (1.0, 0.0)
         dist = math.sqrt((1.0 - norm_q) ** 2 + norm_c ** 2)
-        if dist < min_dist:
+        if dist < min_dist or (math.isclose(dist, min_dist) and cand.candidate_id < best_candidate.candidate_id):
             min_dist = dist
             best_candidate = cand
 

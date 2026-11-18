@@ -80,8 +80,10 @@ def create_estimator_from_config(config: CandidateConfig, n_jobs: int = 1) -> An
                 **params,
             )
         except ImportError:
-            # Fallback to Random Forest if lightgbm is unavailable
-            return RandomForestClassifier(random_state=seed, n_jobs=n_jobs, **params)
+            raise RuntimeError(
+                "lightgbm is required for an lgbm candidate but is not installed; "
+                "choose another estimator family or install the optional dependency."
+            ) from None
     if name in {"xgb", "xgboost"}:
         try:
             from xgboost import XGBClassifier
@@ -93,7 +95,10 @@ def create_estimator_from_config(config: CandidateConfig, n_jobs: int = 1) -> An
                 **params,
             )
         except ImportError:
-            return ExtraTreesClassifier(random_state=seed, n_jobs=n_jobs, **params)
+            raise RuntimeError(
+                "xgboost is required for an xgb candidate but is not installed; "
+                "choose another estimator family or install the optional dependency."
+            ) from None
 
     raise ValueError(f"Unsupported estimator family: {name}")
 

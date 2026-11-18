@@ -1,0 +1,94 @@
+# O3 Multi-Fidelity Optimization & Constrained Pareto Selection Experiment.
+# All paths are relative to the repository root.
+project:
+  name: budget-aware-automl-bank-marketing
+  experiment_prefix: o3_multifidelity
+
+dataset:
+  # Primary benchmark dataset: UCI Bank Marketing (45,211 rows)
+  path: bank/bank-full.csv
+  delimiter: ";"
+  target_column: y
+  adapter: bank_marketing
+  metadata:
+    name: UCI Bank Marketing (bundled base dataset)
+    version: bank-full.csv bundled copy
+    source_url: null
+    license: citation requested in bank/bank-names.txt; formal licence not recorded
+    access_date: null
+  allowed_target_values: ["no", "yes"]
+  # Post-call duration feature is strictly excluded to prevent target leakage
+  excluded_features: ["duration"]
+  expected_columns:
+    - age
+    - job
+    - marital
+    - education
+    - default
+    - balance
+    - housing
+    - loan
+    - contact
+    - day
+    - month
+    - duration
+    - campaign
+    - pdays
+    - previous
+    - poutcome
+    - y
+
+split:
+  # Stratified 64/16/20 partitioning matching baseline protocol
+  train_size: 0.64
+  validation_size: 0.16
+  test_size: 0.20
+  stratify: true
+  seed: 42
+
+preprocessing:
+  scale_numeric: false
+  categorical_imputer: most_frequent
+  numeric_imputer: median
+
+multifidelity:
+  # Search time budget in seconds (can be overridden via CLI --budget)
+  time_budget_seconds: 60.0
+  # Portable default; use parallelism only after validating writable shared
+  # worker storage on the deployment host.
+  n_jobs: 1
+
+  # Initial number of sampled candidate configurations
+  n_initial_candidates: 12
+
+  # Successive Halving growth factor (eta = 2.0: doubles training subset per rung, prunes bottom 50%)
+  growth_factor: 2.0
+
+  # Progressive evaluation schedule: 12.5% -> 25% -> 50% -> 100% of training data
+  min_fidelity: 0.125
+  max_fidelity: 1.0
+
+  # Target optimization and evaluation metric
+  metric: roc_auc
+
+  # Candidate estimator families to sample configurations from
+  estimator_list:
+    - rf
+    - extra_tree
+    - lrl1
+    - lrl2
+
+  # Pareto model selection strategy on the non-dominated frontier:
+  # - "knee_point": balanced knee closest to utopian point (max quality, min cost)
+  # - "best_quality": highest validation ROC-AUC on the feasible frontier
+  # - "lowest_cost": lowest runtime/cost on the feasible frontier
+  strategy: knee_point
+
+  # Operational quality and resource constraints for Pareto feasibility filtering
+  constraints:
+    min_roc_auc: 0.70
+
+results:
+  root_dir: results
+  # Automatically generate diagnostic plots (ROC curve, calibration, Pareto frontier, etc.)
+  save_plots: true

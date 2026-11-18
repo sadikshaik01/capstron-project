@@ -23,6 +23,68 @@ from src.optimization.pareto import ParetoSelectionResult
 logger = logging.getLogger("experiments.explainability")
 
 
+def compute_local_feature_ablation(
+    model: Any,
+    X: Any,
+    feature_names: Sequence[str],
+    *,
+    row_index: int = 0,
+    positive_label: Any = "yes",
+    top_n: int = 10,
+) -> dict[str, Any]:
+    """Explain one prediction by zeroing each transformed feature in turn.
+
+    This dependency-free local explanation is intentionally labelled as an
+    ablation sensitivity, not SHAP and not causal attribution.  It works for
+    the estimators already supported by the project and returns a truthful
+    unavailable status for estimators without probability predictions.
+    """
+    if not hasattr(model, "predict_proba") or not hasattr(model, "classes_"):
+        return {
+            "status": "unavailable",
+            "method": "feature_ablation",
+            "reason": "Selected estimator does not expose predict_proba/classes_.",
+        }
+    matrix = X.toarray() if hasattr(X, "toarray") else np.asarray(X)
+    if matrix.ndim != 2 or not 0 <= row_index < matrix.shape[0]:
+        raise ValueError("row_index must identify a row in a two-dimensional feature matrix.")
+    classes = list(model.classes_)
+    if positive_label not in classes:
+        positive_label = classes[-1]
+    positive_index = classes.index(positive_label)
+    baseline = matrix[row_index : row_index + 1].copy()
+    baseline_probability = float(model.predict_proba(baseline)[0, positive_index])
+    names = list(feature_names)
+    if len(names) != baseline.shape[1]:
+        names = [f"feature_{index}" for index in range(baseline.shape[1])]
+
+    changes: list[dict[str, Any]] = []
+    for index, feature_name in enumerate(names):
+        ablated = baseline.copy()
+        ablated[0, index] = 0.0
+        ablated_probability = float(model.predict_proba(ablated)[0, positive_index])
+        changes.append(
+            {
+                "feature": feature_name,
+                "feature_value": float(baseline[0, index]),
+                "probability_change_when_ablated": round(baseline_probability - ablated_probability, 6),
+            }
+        )
+    changes.sort(key=lambda item: (-abs(item["probability_change_when_ablated"]), item["feature"]))
+    return {
+        "status": "computed",
+        "method": "single_feature_zero_ablation",
+        "row_index": row_index,
+        "positive_label": positive_label,
+        "predicted_positive_probability": round(baseline_probability, 6),
+        "top_feature_sensitivities": changes[:top_n],
+        "limitations": [
+            "This is a local perturbation sensitivity on encoded features, not a causal explanation.",
+            "Zeroing an encoded feature can be an unrealistic counterfactual for some source features.",
+        ],
+    }
+
+
 def compute_permutation_feature_importance(
     model: Any,
     X_val: Any,
@@ -33,6 +95,7 @@ def compute_permutation_feature_importance(
     n_repeats: int = 5,
     random_state: int = 42,
     top_n: int = 15,
+    n_jobs: int = 1,
 ) -> dict[str, Any]:
     """Calculate model-agnostic permutation feature importances on validation split."""
     if hasattr(X_val, "to_numpy"):
@@ -54,7 +117,7 @@ def compute_permutation_feature_importance(
             scoring=scoring,
             n_repeats=n_repeats,
             random_state=random_state,
-            n_jobs=-1,
+            n_jobs=n_jobs,
         )
 
         importances_mean = perm_res.importances_mean
@@ -158,6 +221,7 @@ def generate_explainable_selection_report(
     pareto_result: ParetoSelectionResult,
     feature_importance_report: dict[str, Any],
     threshold_report: Optional[dict[str, Any]] = None,
+    local_explanation: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
     """Generate comprehensive human- and machine-readable explainability report."""
     selected = pareto_result.selected_candidate
@@ -195,6 +259,7 @@ def generate_explainable_selection_report(
         "competing_candidates_rejected_count": len(competing_rejections),
         "competing_candidates_audit": competing_rejections[:10],
         "feature_importance": feature_importance_report,
+        "local_prediction_explanation": local_explanation,
         "decision_threshold_analysis": threshold_report,
     }
     return report

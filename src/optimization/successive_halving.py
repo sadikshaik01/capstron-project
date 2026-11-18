@@ -21,6 +21,7 @@ from sklearn.model_selection import train_test_split
 
 from src.experiments.telemetry import TelemetryTracker
 from src.metrics.classification import evaluate_classification
+from src.metrics.calibration import compute_expected_calibration_error
 from src.optimization.interfaces import (
     CandidateEvaluation,
     SearchBudget,
@@ -54,6 +55,7 @@ class SuccessiveHalvingController:
         metric: str = "roc_auc",
         random_state: int = 42,
         n_jobs: int = 1,
+        early_stopping: bool = True,
     ) -> None:
         if not 0.0 < min_fidelity <= max_fidelity <= 1.0:
             raise ValueError("Fidelities must satisfy 0 < min_fidelity <= max_fidelity <= 1.0")
@@ -75,6 +77,9 @@ class SuccessiveHalvingController:
         self.metric = metric
         self.random_state = random_state
         self.n_jobs = n_jobs
+        self.early_stopping = early_stopping
+        if not isinstance(n_jobs, int) or n_jobs == 0:
+            raise ValueError("n_jobs must be a non-zero integer.")
 
         self.candidate_configs: list[CandidateConfig] = []
         self.evaluation_history: list[CandidateEvaluation] = []
@@ -155,6 +160,7 @@ class SuccessiveHalvingController:
         score: Optional[float] = None
         pr_auc: Optional[float] = None
         f1_score: Optional[float] = None
+        calibration_error: Optional[float] = None
         error_msg: Optional[str] = None
 
         try:
@@ -180,6 +186,13 @@ class SuccessiveHalvingController:
             score = metrics.get(self.metric)
             pr_auc = metrics.get("pr_auc")
             f1_score = metrics.get("f1")
+            if y_probs is not None and classes is not None and pos_label in classes:
+                calibration_error = compute_expected_calibration_error(
+                    self.y_val,
+                    y_probs[:, classes.index(pos_label)],
+                    positive_label=pos_label,
+                    n_bins=10,
+                ).expected_calibration_error
             self.fitted_models[candidate.candidate_id] = estimator
 
         except Exception as exc:
@@ -197,6 +210,7 @@ class SuccessiveHalvingController:
             "error": error_msg,
             "pr_auc": pr_auc,
             "f1": f1_score,
+            "ece": calibration_error,
             "estimator_name": candidate.estimator_name,
             "hyperparameters": candidate.hyperparameters,
         }
@@ -280,22 +294,31 @@ class SuccessiveHalvingController:
 
             # Deterministic sorting: sort by score descending, then candidate_id ascending
             valid_evals.sort(
-                key=lambda item: (item[1].validation_score or -1.0, -hash(item[0].candidate_id)),
-                reverse=True,
+                key=lambda item: (-(item[1].validation_score or -float("inf")), item[0].candidate_id)
             )
 
-            # Promotion rule: top 1 / eta
-            n_promoted = max(1, int(math.floor(len(valid_evals) / self.growth_factor)))
-            promoted_items = valid_evals[:n_promoted]
-            stopped_items = valid_evals[n_promoted:]
-
-            # Annotate promotion status in resource measurements
-            for c, ev in promoted_items:
-                ev.resource_measurements["status"] = "PROMOTED" if rung_idx < len(fidelities) - 1 else "COMPLETED"
-            for c, ev in stopped_items:
-                ev.resource_measurements["status"] = "STOPPED_EARLY"
-
-            active_candidates = [c for c, _ in promoted_items]
+            # Final-rung evaluations are all full-fidelity evidence and must
+            # remain eligible for Pareto selection.  Promotion/pruning applies
+            # only when another rung exists.
+            if rung_idx == len(fidelities) - 1:
+                promoted_items = valid_evals
+                stopped_items: list[tuple[CandidateConfig, CandidateEvaluation]] = []
+                for _, ev in promoted_items:
+                    ev.resource_measurements["status"] = "COMPLETED"
+                active_candidates = []
+            else:
+                n_promoted = (
+                    max(1, int(math.floor(len(valid_evals) / self.growth_factor)))
+                    if self.early_stopping
+                    else len(valid_evals)
+                )
+                promoted_items = valid_evals[:n_promoted]
+                stopped_items = valid_evals[n_promoted:]
+                for _, ev in promoted_items:
+                    ev.resource_measurements["status"] = "PROMOTED"
+                for _, ev in stopped_items:
+                    ev.resource_measurements["status"] = "STOPPED_EARLY"
+                active_candidates = [c for c, _ in promoted_items]
 
             logger.info(
                 "Rung completed: Promoted %d candidates, Stopped early %d candidates",
@@ -307,15 +330,38 @@ class SuccessiveHalvingController:
                 break
 
         total_elapsed = time.perf_counter() - start_wall
+        budget_exceeded = total_elapsed > time_limit + 1e-9
         consumed = {
             "wall_clock_seconds": round(total_elapsed, 4),
             "budget_limit_seconds": time_limit,
             "total_evaluations": len(self.evaluation_history),
             "completed_rungs": rung_idx + 1 if "rung_idx" in locals() else 0,
+            "budget_exceeded": budget_exceeded,
         }
 
+        completed = [
+            evaluation
+            for evaluation in self.evaluation_history
+            if math.isclose(
+                float(evaluation.fidelity.get("training_fraction", 0.0)),
+                self.max_fidelity,
+                abs_tol=1e-9,
+            )
+            and evaluation.resource_measurements.get("status") == "COMPLETED"
+            and evaluation.validation_score is not None
+        ]
+        completed.sort(key=lambda evaluation: (-(evaluation.validation_score or -float("inf")), evaluation.candidate_id))
+        completed_ids = tuple(evaluation.candidate_id for evaluation in completed)
+        status = (
+            "budget_exceeded"
+            if budget_exceeded
+            else ("completed" if completed_ids else "incomplete_no_full_fidelity_candidate")
+        )
         return SearchResult(
-            selected_candidate_id=best_candidate_id,
+            selected_candidate_id=(completed_ids[0] if completed_ids and not budget_exceeded else None),
             evaluations=tuple(self.evaluation_history),
             budget_consumed=consumed,
+            final_fidelity=self.max_fidelity,
+            completed_candidate_ids=completed_ids,
+            status=status,
         )

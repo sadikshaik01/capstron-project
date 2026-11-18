@@ -8,10 +8,12 @@ import pandas as pd
 import pytest
 
 from src.experiments.explainability import (
+    compute_local_feature_ablation,
     compute_permutation_feature_importance,
     generate_explainable_selection_report,
     optimize_decision_threshold,
 )
+from sklearn.linear_model import LogisticRegression
 from src.experiments.multifidelity_experiment import run_multifidelity_experiment
 from src.optimization.interfaces import SearchBudget
 from src.optimization.pareto import (
@@ -106,6 +108,29 @@ def test_successive_halving_progression_and_early_stopping() -> None:
     statuses = [ev.resource_measurements.get("status") for ev in result.evaluations]
     assert "PROMOTED" in statuses or "COMPLETED" in statuses
     assert "STOPPED_EARLY" in statuses
+    assert result.status == "completed"
+    completed = [
+        ev for ev in result.evaluations
+        if ev.resource_measurements.get("status") == "COMPLETED"
+    ]
+    assert completed
+    assert all(ev.fidelity["training_fraction"] == 1.0 for ev in completed)
+
+
+def test_budget_overshoot_is_not_accepted_as_a_completed_search(monkeypatch: pytest.MonkeyPatch) -> None:
+    X = pd.DataFrame(np.random.randn(30, 2), columns=["a", "b"])
+    y = pd.Series(["no"] * 20 + ["yes"] * 10)
+    controller = SuccessiveHalvingController(X, y, X, y, min_fidelity=1.0, n_initial_candidates=1)
+
+    original = controller._evaluate_candidate
+    def slow_evaluation(*args: object, **kwargs: object):
+        import time
+        time.sleep(0.02)
+        return original(*args, **kwargs)
+    monkeypatch.setattr(controller, "_evaluate_candidate", slow_evaluation)
+    result = controller.run(SearchBudget(wall_clock_seconds=0.001))
+    assert result.status == "budget_exceeded"
+    assert result.selected_candidate_id is None
 
 
 def test_pareto_dominance_and_frontier_extraction() -> None:
@@ -222,6 +247,19 @@ def test_threshold_optimization_improves_recall() -> None:
     assert opt_res["validation_metrics_at_optimal"]["recall"] >= opt_res["validation_metrics_at_default_0_5"]["recall"]
 
 
+def test_local_feature_ablation_is_dependency_free_and_explicitly_limited() -> None:
+    features = np.array([[0.0, 1.0], [1.0, 0.0], [1.0, 1.0], [0.0, 0.0]])
+    labels = np.array(["no", "yes", "yes", "no"])
+    model = LogisticRegression(random_state=1).fit(features, labels)
+    explanation = compute_local_feature_ablation(
+        model, features, ["feature_a", "feature_b"], row_index=1, positive_label="yes"
+    )
+    assert explanation["status"] == "computed"
+    assert explanation["method"] == "single_feature_zero_ablation"
+    assert len(explanation["top_feature_sensitivities"]) == 2
+    assert explanation["limitations"]
+
+
 def test_run_multifidelity_experiment_integration(sample_dataset: Path, tmp_path: Path) -> None:
     results_dir = tmp_path / "results"
     cfg = {
@@ -261,3 +299,94 @@ def test_run_multifidelity_experiment_integration(sample_dataset: Path, tmp_path
     assert res["summary"]["test_roc_auc"] is not None
     assert Path(res["paths"]["metrics"]).exists()
     assert Path(res["paths"]["model"]).exists()
+
+
+def test_run_multifidelity_experiment_with_dedicated_config_and_plots(sample_dataset: Path, tmp_path: Path) -> None:
+    results_dir = tmp_path / "results_dedicated"
+    cfg = {
+        "project": {"name": "test-dedicated-mf", "experiment_prefix": "test_ded_mf"},
+        "dataset": {
+            "path": str(sample_dataset),
+            "delimiter": ";",
+            "target_column": "y",
+            "excluded_features": ["duration"],
+        },
+        "split": {
+            "train_size": 0.64,
+            "validation_size": 0.16,
+            "test_size": 0.20,
+            "seed": 42,
+        },
+        "multifidelity": {
+            "time_budget_seconds": 2.5,
+            "n_initial_candidates": 3,
+            "growth_factor": 2.0,
+            "min_fidelity": 0.25,
+            "max_fidelity": 1.0,
+            "metric": "roc_auc",
+            "estimator_list": ["lrl1", "rf"],
+            "strategy": "knee_point",
+            "constraints": {"min_roc_auc": 0.50},
+        },
+        "results": {"root_dir": str(results_dir), "save_plots": True},
+    }
+
+    res = run_multifidelity_experiment(
+        config_input=cfg,
+        repo_root=tmp_path,
+        seed=42,
+    )
+
+    assert "experiment_id" in res
+    assert res["summary"]["task"] == "multifidelity_pareto_optimization"
+    assert res["metrics"]["selection_strategy"] == "knee_point"
+    assert Path(res["paths"]["metrics"]).exists()
+    assert Path(res["paths"]["model"]).exists()
+    assert Path(res["paths"]["predictions"]).exists()
+    assert Path(res["paths"]["manifest"]).exists()
+    assert len(res["plots"]) >= 5
+    for p in res["plots"]:
+        assert Path(p).exists()
+        assert Path(p).stat().st_size > 0
+
+
+def test_generic_registered_dataset_runs_without_search_engine_special_case(tmp_path: Path) -> None:
+    rng = np.random.default_rng(7)
+    n_rows = 140
+    frame = pd.DataFrame(
+        {
+            "income_band": rng.choice(["low", "medium", "high"], n_rows),
+            "tenure": rng.integers(0, 20, n_rows),
+            "subscribed": np.where(rng.random(n_rows) > 0.72, "yes", "no"),
+        }
+    )
+    dataset_path = tmp_path / "future_dataset.csv"
+    frame.to_csv(dataset_path, index=False)
+    result = run_multifidelity_experiment(
+        {
+            "project": {"experiment_prefix": "generic_fixture"},
+            "dataset": {
+                "adapter": "generic",
+                "path": str(dataset_path),
+                "delimiter": ",",
+                "target_column": "subscribed",
+                "expected_columns": ["income_band", "tenure", "subscribed"],
+                "allowed_target_values": ["no", "yes"],
+            },
+            "split": {"train_size": 0.64, "validation_size": 0.16, "test_size": 0.20, "seed": 7},
+            "multifidelity": {
+                "time_budget_seconds": 4.0,
+                "n_initial_candidates": 2,
+                "min_fidelity": 0.5,
+                "max_fidelity": 1.0,
+                "growth_factor": 2.0,
+                "estimator_list": ["lrl2"],
+                "n_jobs": 1,
+            },
+            "results": {"root_dir": str(tmp_path / "generic_results"), "save_plots": False},
+        },
+        repo_root=tmp_path,
+    )
+    assert result["manifest"]["dataset"]["adapter"] == "generic"
+    assert result["manifest"]["dataset"]["sha256"]
+

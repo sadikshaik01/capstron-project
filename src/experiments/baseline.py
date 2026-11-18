@@ -29,10 +29,9 @@ import numpy as np
 import pandas as pd
 from flaml import AutoML
 
-from src.data.loader import load_dataset
+from src.data.registry import build_dataset_manifest, load_and_validate_registered_dataset
 from src.data.preprocessing import fit_transform_splits
 from src.data.splitter import split_dataset
-from src.data.validator import validate_bank_marketing_dataset
 from src.experiments.artifacts import (
     create_artifact_paths,
     create_baseline_plots,
@@ -46,6 +45,7 @@ from src.experiments.config import (
     create_experiment_id,
     load_config,
     resolve_repo_path,
+    validate_config,
 )
 from src.experiments.telemetry import TelemetryTracker
 from src.metrics.calibration import compute_expected_calibration_error, expected_calibration_error
@@ -168,6 +168,7 @@ def run_baseline_experiment(
         cfg["split"]["seed"] = int(seed)
     if estimator_list is not None:
         cfg["baseline"]["estimator_list"] = list(estimator_list)
+    validate_config(cfg)
 
     time_budget = float(cfg["baseline"]["time_budget_seconds"])
     random_seed = int(cfg["split"]["seed"])
@@ -188,11 +189,9 @@ def run_baseline_experiment(
     delimiter = str(cfg["dataset"].get("delimiter", ";"))
     target_col = str(cfg["dataset"].get("target_column", "y"))
 
-    df = load_dataset(dataset_file, target_column=target_col, delimiter=delimiter)
-
-    # 3. Validate dataset
-    val_report = validate_bank_marketing_dataset(df)
-    val_report.raise_for_errors()
+    df, val_report = load_and_validate_registered_dataset(
+        cfg["dataset"], dataset_path=dataset_file
+    )
 
     # 4. Create 64/16/20 Stratified Split
     train_size = float(cfg["split"]["train_size"])
@@ -233,8 +232,10 @@ def run_baseline_experiment(
         "log_file_name": str(paths["flaml_log"]),
         "verbose": verbose,
     }
-    if cfg["baseline"].get("n_jobs") is not None:
-        flaml_settings["n_jobs"] = cfg["baseline"]["n_jobs"]
+    # Serial execution is the portable, reproducible default.  Parallel joblib
+    # workers can require a writable shared temp directory that is unavailable
+    # in locked-down deployments; callers may explicitly opt into another value.
+    flaml_settings["n_jobs"] = int(cfg["baseline"].get("n_jobs", 1))
 
     telemetry_tracker = TelemetryTracker(sample_interval_seconds=0.25)
     telemetry_tracker.start()
@@ -362,12 +363,7 @@ def run_baseline_experiment(
         "configuration": cfg,
         "software": collect_software_metadata(),
         "dataset": {
-            "path": str(dataset_file),
-            "total_rows": int(len(df)),
-            "total_columns": int(df.shape[1]),
-            "target_column": target_col,
-            "target_distribution": val_report.target_distribution,
-            "excluded_features": excluded_features,
+            **build_dataset_manifest(df, val_report, cfg["dataset"], dataset_path=dataset_file),
             "train_rows": int(len(prepared.X_train)),
             "validation_rows": int(len(prepared.X_val)),
             "test_rows": int(len(prepared.X_test)),

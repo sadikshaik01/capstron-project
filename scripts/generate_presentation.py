@@ -441,7 +441,7 @@ def create_deck() -> None:
     p_h6.font.color.rgb = TEXT_MAIN
 
     p_sub6 = tf_h6.add_paragraph()
-    p_sub6.text = "100% Automated Testing (41/41), Failure Mitigation, Honest Limitations, and Review 4 Scope"
+    p_sub6.text = "100% Automated Testing (102/102 across 11 test suites), Failure Mitigation, Honest Limitations, and Review 4 Scope"
     p_sub6.font.size = Pt(11)
     p_sub6.font.color.rgb = TEXT_MUTED
 
@@ -451,7 +451,7 @@ def create_deck() -> None:
     tf_v1 = tb_v1.text_frame
     tf_v1.word_wrap = True
     v1_items = [
-        ("41/41 Tests Passed (100%)", "Full automated pytest suite verifying data, splits, leakage prevention, Pareto dominance, telemetry, and negative boundaries."),
+        ("102/102 Tests Passed (100%)", "Full automated pytest suite verifying data, splits, leakage prevention, Pareto dominance, telemetry, and negative boundaries across 11 test modules."),
         ("FAIL-01 (Feature Leakage)", "Mitigation: duration feature strictly excluded across all pipelines; enforced by test_preprocessing.py."),
         ("FAIL-02 (Candidate Crash)", "Mitigation: Graceful try/except in candidate evaluation; pruned without halting search."),
         ("FAIL-03 (Infeasible Constraints)", "Mitigation: Full audit trail generated; graceful unconstrained fallback executed."),
