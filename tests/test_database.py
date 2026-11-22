@@ -1,0 +1,77 @@
+"""Tests for SQLite database persistence layer."""
+
+import os
+from pathlib import Path
+import tempfile
+import pytest
+
+from src.db.database import (
+    get_all_experiments,
+    get_experiment_by_id,
+    get_overview_statistics,
+    init_db,
+    record_acceptance_test,
+    record_experiment,
+    record_prediction,
+    sync_experiments_from_disk,
+)
+
+
+@pytest.fixture
+def temp_db(tmp_path):
+    db_file = tmp_path / "test_experiments.db"
+    init_db(db_file)
+    return db_file
+
+
+def test_init_and_record_experiment(temp_db):
+    exp_payload = {
+        "experiment_id": "test_exp_001",
+        "task": "binary_classification",
+        "dataset": "bank-marketing",
+        "seed": 42,
+        "budget": 60.0,
+        "runtime": 15.5,
+        "model": "rf",
+        "hyperparameters": {"n_estimators": 50},
+        "validation_score": 0.801,
+        "test_roc_auc": 0.798,
+        "test_f1": 0.34,
+        "test_f1_optimal_thresh": 0.48,
+    }
+    record_experiment(exp_payload, db_path=temp_db)
+
+    retrieved = get_experiment_by_id("test_exp_001", db_path=temp_db)
+    assert retrieved is not None
+    assert retrieved["experiment_id"] == "test_exp_001"
+    assert retrieved["test_roc_auc"] == 0.798
+
+    all_exps = get_all_experiments(db_path=temp_db)
+    assert len(all_exps) == 1
+
+
+def test_record_prediction_audit(temp_db):
+    payload = {"age": 42, "job": "management"}
+    pred_id = record_prediction(
+        customer_payload=payload,
+        predicted_probability=0.084,
+        decision_default_th="no",
+        decision_optimal_th="no",
+        optimal_threshold=0.2591,
+        latency_ms=12.5,
+        model_id="test_model",
+        db_path=temp_db,
+    )
+    assert pred_id > 0
+
+    stats = get_overview_statistics(db_path=temp_db)
+    assert stats["total_predictions_served"] >= 1
+
+
+def test_sync_experiments_from_disk(temp_db):
+    summary_path = Path("results/experiments_summary.json")
+    if summary_path.exists():
+        count = sync_experiments_from_disk(summary_path=summary_path, db_path=temp_db)
+        assert count > 0
+        all_exps = get_all_experiments(db_path=temp_db)
+        assert len(all_exps) == count

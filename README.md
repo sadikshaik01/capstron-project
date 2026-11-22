@@ -196,12 +196,25 @@ All experiments evaluated on the primary UCI Bank Marketing dataset (`bank/bank-
 > [!NOTE]
 > On Windows, to prevent application restriction blocks (AppLocker), always execute scripts via the virtual environment's Python interpreter: `.\.venv\Scripts\python.exe`.
 
-### 5.1 Run Automated Tests (102 Tests, 100% Pass Rate)
+### 5.1 Run Automated Tests (129 Tests, 100% Pass Rate)
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-### 5.2 Run O2 FLAML Reference Baseline
+### 5.2 Launch Web Dashboard & REST API Server (Port 8000)
+```powershell
+# Launches the 12-section interactive dashboard and REST API
+.\.venv\Scripts\python.exe scripts/run_dashboard.py
+# URL: http://127.0.0.1:8000/
+```
+
+### 5.3 Run Formal Acceptance Criteria & Negative Tests Harness
+```powershell
+# Executes AC-1..4 and NT-1..6 with JSON audit output
+.\.venv\Scripts\python.exe scripts/run_acceptance.py
+```
+
+### 5.4 Run O2 FLAML Reference Baseline
 ```powershell
 # Run with 60-second budget
 .\.venv\Scripts\python.exe scripts/run_baseline.py --budget 60
@@ -255,5 +268,16 @@ All experiments evaluated on the primary UCI Bank Marketing dataset (`bank/bank-
 - **O2 (Reproducible Baseline with Resource Telemetry):** `src/experiments/baseline.py`, `src/experiments/telemetry.py`. Evaluates FLAML across 60s, 120s, and 300s with CPU/RAM telemetry and honest hardware energy abstraction. Verified by `tests/test_baseline.py`, `tests/test_telemetry.py`, `tests/test_config.py`.
 - **O3 (Multi-Fidelity Search & Early Stopping):** `src/optimization/space.py`, `src/optimization/successive_halving.py`, `src/experiments/multifidelity_experiment.py`. Successive Halving across 4 rungs (12.5%, 25%, 50%, 100%) with progressive candidate pruning. Verified by `tests/test_multifidelity.py`.
 - **O4 (Constrained Pareto Selection & Explainability):** `src/optimization/pareto.py`, `src/experiments/explainability.py`. Extracts non-dominated Pareto frontier; enforces operational constraints; audits competing model rejections; models CPU TDP energy proxy; tunes validation decision threshold ($th^*=0.2591$). Verified by `tests/test_multifidelity.py`, `tests/test_predict_customer.py`.
-- **O5 (Independent Stress & Failure Testing):** `docs/failure_catalogue.md`, `tests/test_failures_and_boundaries.py`. Tested 9 failure modes including candidate crashes, empty feasible sets, negative budgets, and unequal budget comparisons. Verified by `tests/test_failures_and_boundaries.py`.
+---
+
+## 7. Official Deliverables (D1–D7)
+
+All official deliverables mandated by KLCAP-2026-00160 are complete:
+- **[D1: Project Charter, Architecture & Traceability](docs/D1_PROJECT_CHARTER_AND_ARCHITECTURE.md)**
+- **[D2: Reproducible Reference Baseline (FLAML)](docs/D2_REPRODUCIBLE_REFERENCE_BASELINE.md)**
+- **[D3: Research Contribution Specification (Multi-Fidelity & Pareto)](docs/D3_RESEARCH_CONTRIBUTION_SPECIFICATION.md)**
+- **[D4: Integrated Prototype, Web Dashboard & REST API Guide](docs/D4_INTEGRATED_PROTOTYPE_GUIDE.md)**
+- **[D5: Acceptance & Verification Report (AC-1..4 & NT-1..6)](docs/D5_ACCEPTANCE_AND_VERIFICATION_REPORT.md)**
+- **[D6: Repository & Reproducibility Package](docs/D6_REPRODUCIBILITY_PACKAGE.md)**
+- **[D7: Final Research Report, Viva Defense Script & Demonstration Guide](docs/D7_FINAL_RESEARCH_REPORT_AND_VIVA.md)**
 
