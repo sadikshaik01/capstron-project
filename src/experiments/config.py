@@ -157,6 +157,18 @@ def validate_config(config: Mapping[str, Any]) -> None:
     if "save_plots" in results and not isinstance(results["save_plots"], bool):
         raise ConfigurationError("results.save_plots must be a boolean.")
 
+    evaluation = config.get("evaluation", {"mode": "exploratory"})
+    if not isinstance(evaluation, Mapping):
+        raise ConfigurationError("evaluation must be a mapping when supplied.")
+    mode = evaluation.get("mode", "exploratory")
+    if mode not in {"development", "exploratory", "acceptance"}:
+        raise ConfigurationError("evaluation.mode must be development, exploratory, or acceptance.")
+    if mode == "acceptance":
+        if not isinstance(evaluation.get("acceptance_partition_id"), str) or not evaluation["acceptance_partition_id"].strip():
+            raise ConfigurationError("acceptance evaluation requires evaluation.acceptance_partition_id.")
+        if not isinstance(evaluation.get("acceptance_lock_path"), str) or not evaluation["acceptance_lock_path"].strip():
+            raise ConfigurationError("acceptance evaluation requires evaluation.acceptance_lock_path.")
+
 
 def resolve_repo_path(path_value: str | Path, repo_root: str | Path) -> Path:
     """Resolve a config path relative to the repository unless it is absolute."""

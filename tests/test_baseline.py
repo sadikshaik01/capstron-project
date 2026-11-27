@@ -99,6 +99,11 @@ def test_run_baseline_experiment_end_to_end(sample_bank_marketing_dataset: Path,
     assert summary["test_accuracy"] is not None
     assert summary["runtime"] > 0
     assert summary["number_of_trials"] >= 1
+    assert summary["energy_proxy_joules"] is not None
+    assert summary["energy_proxy_per_candidate_joules"] is not None
+    assert result["metrics"]["energy_accounting"]["method"] == "tdp_cpu_proxy_model"
+    assert result["manifest"]["evidence"]["classification"] == "historical_exploratory"
+    assert result["manifest"]["split_manifest"]["split_manifest_sha256"]
 
     # Verify generated artifact files
     paths = result["paths"]

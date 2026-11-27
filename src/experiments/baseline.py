@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 from flaml import AutoML
 
-from src.data.registry import build_dataset_manifest, load_and_validate_registered_dataset
+from src.data.registry import build_dataset_manifest, build_split_manifest, load_and_validate_registered_dataset
 from src.data.preprocessing import fit_transform_splits
 from src.data.splitter import split_dataset
 from src.experiments.artifacts import (
@@ -47,10 +47,12 @@ from src.experiments.config import (
     resolve_repo_path,
     validate_config,
 )
-from src.experiments.telemetry import TelemetryTracker
+from src.experiments.evidence import resolve_evaluation_evidence
+from src.experiments.telemetry import TelemetryTracker, hardware_fingerprint
 from src.metrics.calibration import compute_expected_calibration_error, expected_calibration_error
 from src.metrics.classification import evaluate_classification
 from src.metrics.regret import calculate_search_regret, quality_under_budget
+from src.optimization.pareto import compute_energy_carbon_proxy
 
 logger = logging.getLogger("baseline")
 
@@ -217,6 +219,30 @@ def run_baseline_experiment(
         scale_numeric=scale_numeric,
     )
 
+    dataset_manifest = build_dataset_manifest(
+        df, val_report, cfg["dataset"], dataset_path=dataset_file
+    )
+    split_manifest = build_split_manifest(
+        dataset_sha256=dataset_manifest["sha256"],
+        target_column=target_col,
+        train_indices=split.train_indices,
+        validation_indices=split.validation_indices,
+        test_indices=split.test_indices,
+        train_size=train_size,
+        validation_size=validation_size,
+        test_size=test_size,
+        seed=random_seed,
+    )
+    evidence = resolve_evaluation_evidence(
+        cfg.get("evaluation"), repo_root=root_path, split_manifest=split_manifest
+    )
+    resource_boundary = {
+        "name": "search_fit_only_v1",
+        "included": ["AutoML search/model fitting", "search-time CPU and memory telemetry"],
+        "excluded": ["final metric calculation", "plot creation", "artifact serialization", "prediction serving"],
+        "hardware_fingerprint": hardware_fingerprint(),
+    }
+
     # 6. Initialize FLAML AutoML and Resource Telemetry
     # Note: Search evaluates only on X_val, y_val. The test set X_test is STRICTLY isolated.
     automl = AutoML()
@@ -249,6 +275,17 @@ def run_baseline_experiment(
     finally:
         telemetry = telemetry_tracker.stop()
 
+    sustainability = dict(cfg.get("sustainability", {}))
+    proxy_joules, proxy_carbon_grams, proxy_metadata = compute_energy_carbon_proxy(
+        runtime_seconds=telemetry.wall_clock_seconds,
+        mean_cpu_percent=telemetry.mean_cpu_percent,
+        logical_cpu_count=telemetry.cpu_count_logical,
+        grid_carbon_intensity_g_per_kwh=sustainability.get("carbon_intensity_g_per_kwh"),
+        carbon_intensity_source=sustainability.get("carbon_intensity_source"),
+        carbon_intensity_region=sustainability.get("carbon_intensity_region"),
+        carbon_intensity_timestamp=sustainability.get("carbon_intensity_timestamp"),
+    )
+
     # 7. Extract Search History
     search_history = parse_flaml_search_history(paths["flaml_log"], metric=target_metric)
     trial_count = len(search_history)
@@ -256,6 +293,18 @@ def run_baseline_experiment(
     best_loss = float(automl.best_loss) if automl.best_loss is not None else None
     best_val_score = 1.0 - best_loss if (best_loss is not None and target_metric == "roc_auc") else best_loss
     best_config = to_jsonable(automl.best_config)
+
+    energy_accounting = {
+        **proxy_metadata,
+        "resource_boundary": resource_boundary["name"],
+        "total_joules": proxy_joules,
+        "per_candidate_joules": (round(proxy_joules / trial_count, 6) if trial_count else None),
+        "total_carbon_grams": proxy_carbon_grams,
+        "per_candidate_carbon_grams": (round(proxy_carbon_grams / trial_count, 9) if proxy_carbon_grams is not None and trial_count else None),
+        "candidate_count": trial_count,
+        "direct_energy": telemetry.energy.to_dict(),
+        "notes": "KPI energy comparison uses the explicitly labelled TDP CPU proxy unless both methods expose a comparable direct meter.",
+    }
 
     write_json(paths["search_history"], search_history)
 
@@ -350,6 +399,8 @@ def run_baseline_experiment(
         "calibration": cal_result.to_dict(),
         "quality_under_budget": qub_score,
         "telemetry": telemetry.to_dict(),
+        "energy_accounting": energy_accounting,
+        "evaluation_evidence": evidence,
     }
     if regret_result is not None:
         compiled_metrics["search_regret"] = regret_result.to_dict()
@@ -363,12 +414,15 @@ def run_baseline_experiment(
         "configuration": cfg,
         "software": collect_software_metadata(),
         "dataset": {
-            **build_dataset_manifest(df, val_report, cfg["dataset"], dataset_path=dataset_file),
+            **dataset_manifest,
             "train_rows": int(len(prepared.X_train)),
             "validation_rows": int(len(prepared.X_val)),
             "test_rows": int(len(prepared.X_test)),
             "features_out_count": len(prepared.feature_names_out),
         },
+        "split_manifest": split_manifest,
+        "evidence": evidence,
+        "resource_boundary": resource_boundary,
         "artifacts": {k: str(v) for k, v in paths.items()},
         "plots_generated": [str(p) for p in saved_plots],
     }
@@ -395,6 +449,9 @@ def run_baseline_experiment(
         "cpu_usage": round(telemetry.mean_cpu_percent, 2),
         "memory_usage": round(telemetry.peak_memory_mb, 2),
         "energy": telemetry.energy.energy_joules,
+        "energy_proxy_joules": proxy_joules,
+        "carbon_proxy_grams": proxy_carbon_grams,
+        "energy_proxy_per_candidate_joules": energy_accounting["per_candidate_joules"],
         "number_of_trials": trial_count,
     }
     append_summary_record(results_root, summary_record)

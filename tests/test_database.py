@@ -70,6 +70,28 @@ def test_record_prediction_audit(temp_db):
     assert stats["total_predictions_served"] >= 1
 
 
+def test_overview_has_no_fabricated_metrics_when_database_is_empty(temp_db):
+    stats = get_overview_statistics(temp_db)
+    assert stats["total_experiments"] == 0
+    assert stats["best_roc_auc"] is None
+    assert stats["best_f1_score"] is None
+    assert stats["avg_runtime_seconds"] is None
+    assert stats["system_status"] == "NO_EXPERIMENT_DATA"
+
+
+def test_duplicate_experiment_id_does_not_overwrite_existing_audit_row(temp_db):
+    original = {
+        "experiment_id": "immutable_exp", "task": "o2", "budget": 60.0, "runtime": 10.0,
+        "seed": 42, "model": "rf", "test_roc_auc": 0.80,
+    }
+    changed = {**original, "runtime": 999.0, "test_roc_auc": 0.01}
+    record_experiment(original, db_path=temp_db)
+    record_experiment(changed, db_path=temp_db)
+    stored = get_experiment_by_id("immutable_exp", db_path=temp_db)
+    assert stored["runtime"] == 10.0
+    assert stored["test_roc_auc"] == 0.80
+
+
 def test_sync_experiments_from_disk(temp_db):
     summary_path = Path("results/experiments_summary.json")
     if summary_path.exists():

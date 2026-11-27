@@ -43,7 +43,7 @@ The dataset exhibits significant class imbalance typical of telemarketing deposi
 6. `loan`: Has personal loan? (`no`, `yes`).
 7. `contact`: Contact communication type (`cellular`, `telephone`, `unknown`).
 8. `month`: Last contact month of year (`jan`, `feb`, `mar`, ..., `nov`, `dec`).
-9. `poutcome`: Outcome of the previous marketing campaign (`failure`, `nonexistent`, `success`, `unknown`).
+9. `poutcome`: Outcome of the previous marketing campaign (`failure`, `other`, `success`, `unknown`). The primary `bank-full.csv` uses `other`; `nonexistent` belongs to a different Bank Marketing variant and is not a valid category for this primary file.
 
 ---
 
@@ -63,3 +63,22 @@ The dataset exhibits significant class imbalance typical of telemarketing deposi
 - **Imputation**: Numeric features imputed with median; categorical missing labels filled with constant `__missing__`.
 - **Encoding**: One-Hot Encoding (`handle_unknown='ignore'`).
 - **Leakage Prevention**: All transformer parameters (medians, one-hot category vocabularies) are fitted **strictly on the 64% training partition**. Validation and test matrices are strictly transformed using the frozen preprocessor.
+
+---
+
+## 6. Provenance and evidence limitations
+
+- **Observed primary-file digest:**
+  `sha256:d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d`.
+- **Citation/source:** Local `bank/bank-names.txt` attributes the dataset to the
+  UCI Bank Marketing source and requests citation. The repository does not retain
+  a verified download URL, access date, or explicit licence/permission record;
+  those fields remain **pending**, rather than inferred.
+- **Partition status:** The seed-42 64/16/20 partitions are reproducible and
+  disjoint, but historical artifacts show that the fixed test partition has been
+  evaluated more than once. It must therefore be treated as a development/
+  historical evaluation partition, not a newly untouched independent acceptance
+  set.
+- **Acceptance use:** An assessor-controlled or demonstrably unexposed partition,
+  with a recorded partition fingerprint, is required before reporting independent
+  final acceptance results. See [EVIDENCE_MANIFEST.md](EVIDENCE_MANIFEST.md).

@@ -1,5 +1,11 @@
 # System Architecture: Budget-Aware AutoML Framework with Multi-Fidelity Optimization
 
+> **Evidence correction:** The deterministic split shown below is valid for
+> engineering tests, but its historical test partition has been reused. New
+> manifests now carry split fingerprints and classify ordinary runs as
+> exploratory. Only externally locked acceptance partitions may support an
+> independent acceptance claim.
+
 ## 1. Architectural Overview
 The framework implements an end-to-end Automated Machine Learning pipeline specifically designed for resource-constrained tabular classification on imbalanced bank marketing data.
 

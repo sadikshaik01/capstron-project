@@ -18,6 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
 import logging
+import math
 import mimetypes
 from pathlib import Path
 import threading
@@ -30,6 +31,7 @@ import numpy as np
 import pandas as pd
 
 from src.data.loader import load_dataset
+from src.data.registry import fingerprint_file
 from src.data.validator import validate_bank_marketing_dataset
 from src.data.splitter import split_dataset
 from src.data.preprocessing import fit_transform_splits
@@ -48,6 +50,10 @@ from src.experiments.explainability import compute_local_feature_ablation
 from src.metrics.slices import evaluate_condition_slices
 
 logger = logging.getLogger("api.server")
+
+# Kept as a module value so API contract tests can isolate persistence without
+# ever mutating the repository's historical experiment database.
+API_DB_PATH = Path("results/experiments.db")
 
 ACTIVE_EXPERIMENT: dict[str, Any] = {
     "is_running": False,
@@ -94,6 +100,63 @@ def _load_json_safe(path: Optional[Path]) -> dict[str, Any]:
         return {}
 
 
+def _json_error(message: str, *, status: int = 400, **extra: Any) -> tuple[int, dict[str, str], bytes]:
+    """Return a consistent client-safe JSON error response."""
+    headers = {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    }
+    return status, headers, json.dumps({"error": message, **extra}).encode("utf-8")
+
+
+def _default_dataset_info() -> dict[str, Any]:
+    """Derive the dataset response from the validated bundled file.
+
+    The dashboard must not display a fixed row count, split size, or digest
+    that can drift away from the actual dataset on disk.
+    """
+    data_path = Path("bank/bank-full.csv")
+    if not data_path.exists():
+        return {
+            "dataset_name": "UCI Bank Marketing Telemarketing Benchmark",
+            "file_path": str(data_path),
+            "exists": False,
+            "error": "Dataset file not found",
+        }
+    dataframe = load_dataset(data_path, target_column="y", delimiter=";")
+    validation = validate_bank_marketing_dataset(dataframe, target_column="y")
+    split = split_dataset(dataframe, target_column="y", random_state=42)
+    prepared = fit_transform_splits(split, excluded_features=["duration"])
+    class_counts = dataframe["y"].value_counts(dropna=False)
+    positive = int(class_counts.get("yes", 0))
+    total = int(len(dataframe))
+    return {
+        "dataset_name": "UCI Bank Marketing Telemarketing Benchmark",
+        "file_path": str(data_path),
+        "exists": True,
+        "target_column": "y",
+        "total_instances": total,
+        "total_features": int(dataframe.shape[1] - 1),
+        "excluded_features": ["duration"],
+        "exclusion_rationale": "Prevents target leakage; duration is unknown before call completion.",
+        "class_distribution": {
+            str(label): int(count) for label, count in class_counts.items()
+        } | {"positive_ratio": (positive / total) if total else None},
+        "split_partitions": {
+            "train": int(len(split.X_train)),
+            "val": int(len(split.X_validation)),
+            "test": int(len(split.X_test)),
+            "ratios": "64/16/20",
+            "seed": split.random_state,
+        },
+        "encoded_dimensions": int(len(prepared.feature_names_out)),
+        "provenance_sha256": fingerprint_file(data_path),
+        "validation": validation.to_dict(),
+    }
+
+
 def _run_experiment_thread(
     task_type: str,
     budget: float,
@@ -122,7 +185,7 @@ def _run_experiment_thread(
         "log_messages": [f"Starting {task_type} experiment (budget={budget}s, seed={seed}, strategy={strategy}, cost={cost_metric})..."],
     })
 
-    start_time = time.time()
+    start_time = time.perf_counter()
 
     def _on_progress(prog: Mapping[str, Any]) -> None:
         ACTIVE_EXPERIMENT["current_candidate"] = prog.get("current_candidate")
@@ -131,7 +194,7 @@ def _run_experiment_thread(
         ACTIVE_EXPERIMENT["current_rung"] = prog.get("current_rung", 0)
         ACTIVE_EXPERIMENT["completed_rungs"] = prog.get("completed_rungs", 0)
         ACTIVE_EXPERIMENT["current_best_score"] = prog.get("current_best_score")
-        ACTIVE_EXPERIMENT["elapsed_seconds"] = prog.get("elapsed_seconds", round(time.time() - start_time, 2))
+        ACTIVE_EXPERIMENT["elapsed_seconds"] = prog.get("elapsed_seconds", round(time.perf_counter() - start_time, 2))
         ACTIVE_EXPERIMENT["remaining_budget_seconds"] = prog.get("remaining_budget_seconds", 0.0)
         ACTIVE_EXPERIMENT["early_stopped_candidates"] = prog.get("early_stopped_candidates", 0)
         cand = prog.get("current_candidate")
@@ -176,13 +239,13 @@ def _run_experiment_thread(
             ACTIVE_EXPERIMENT["status"] = "COMPLETED"
             ACTIVE_EXPERIMENT["log_messages"].append(f"Baseline run completed successfully. ID: {res.get('experiment_id')}")
 
-        sync_experiments_from_disk()
+        sync_experiments_from_disk(db_path=API_DB_PATH)
     except Exception as exc:
         ACTIVE_EXPERIMENT["status"] = "FAILED"
         ACTIVE_EXPERIMENT["log_messages"].append(f"Execution failed: {str(exc)}")
         logger.error("Background experiment execution error: %s", exc)
     finally:
-        elapsed = round(time.time() - start_time, 2)
+        elapsed = round(time.perf_counter() - start_time, 2)
         ACTIVE_EXPERIMENT["elapsed_seconds"] = elapsed
         ACTIVE_EXPERIMENT["remaining_budget_seconds"] = round(max(0.0, budget - elapsed), 2)
         ACTIVE_EXPERIMENT["is_running"] = False
@@ -213,17 +276,29 @@ def dispatch_api_request(
     try:
         if method == "GET":
             if path == "/api/health":
+                dataset_exists = Path("bank/bank-full.csv").exists()
+                try:
+                    overview = get_overview_statistics(db_path=API_DB_PATH)
+                    database_available = True
+                except Exception:  # pragma: no cover - defensive service probe
+                    overview = {}
+                    database_available = False
                 data = {
-                    "status": "HEALTHY",
+                    "status": "READY" if dataset_exists and database_available else "DEGRADED",
                     "service": "Budget-Aware AutoML Orchestrator API",
                     "version": "1.0.0",
                     "project_id": "KLCAP-2026-00160",
                     "server_time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "dependencies": {
+                        "dataset_available": dataset_exists,
+                        "database_available": database_available,
+                        "experiment_evidence_available": bool(overview.get("data_available")),
+                    },
                 }
                 return 200, response_headers, json.dumps(data).encode("utf-8")
 
             if path == "/api/overview":
-                stats = get_overview_statistics()
+                stats = get_overview_statistics(db_path=API_DB_PATH)
                 o3_file = _latest_metrics_file("o3_multifidelity_")
                 o2_file = _latest_metrics_file("o2_flaml_")
                 o3_m = _load_json_safe(o3_file)
@@ -235,32 +310,25 @@ def dispatch_api_request(
                 stats["latest_o3_runtime"] = o3_rt
                 stats["latest_o2_runtime"] = o2_rt
                 stats["speedup_factor"] = round(o2_rt / o3_rt, 2) if (o3_rt and o2_rt and o3_rt > 0) else None
-                stats["latest_o3_energy_proxy_joules"] = o3_m.get("selected_candidate", {}).get("energy_proxy_joules")
-                stats["latest_o3_carbon_proxy_grams"] = o3_m.get("selected_candidate", {}).get("carbon_proxy_grams")
-                stats["energy_is_measured"] = False
+                energy = o3_m.get("energy_accounting", {})
+                stats["latest_o3_energy_proxy_joules"] = energy.get("total_joules")
+                stats["latest_o3_carbon_proxy_grams"] = energy.get("total_carbon_grams")
+                stats["energy_is_measured"] = bool(energy.get("is_measured", False))
+                stats["evidence_notice"] = "Historical experiment artifacts are exploratory unless explicitly labelled independent acceptance evidence."
                 return 200, response_headers, json.dumps(stats).encode("utf-8")
 
             if path == "/api/dataset/info":
-                data_path = Path("bank/bank-full.csv")
-                exists = data_path.exists()
-                info = {
-                    "dataset_name": "UCI Bank Marketing Telemarketing Benchmark",
-                    "file_path": str(data_path),
-                    "exists": exists,
-                    "target_column": "y",
-                    "total_instances": 45211 if exists else 0,
-                    "total_features": 16,
-                    "excluded_features": ["duration"],
-                    "exclusion_rationale": "Prevents target leakage; duration is unknown prior to call completion.",
-                    "class_distribution": {"no": 39922, "yes": 5289, "positive_ratio": 0.117},
-                    "split_partitions": {"train": 28934, "val": 7234, "test": 9043, "ratios": "64/16/20"},
-                    "encoded_dimensions": 50,
-                    "provenance_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d",
-                }
+                info = _default_dataset_info()
                 return 200, response_headers, json.dumps(info).encode("utf-8")
 
             if path == "/api/dataset/preview":
-                limit = int(query.get("limit", [15])[0])
+                raw_limit = query.get("limit", ["15"])[0]
+                try:
+                    limit = int(raw_limit)
+                except (TypeError, ValueError):
+                    return 400, response_headers, json.dumps({"error": "limit must be an integer between 1 and 100."}).encode("utf-8")
+                if not 1 <= limit <= 100:
+                    return 400, response_headers, json.dumps({"error": "limit must be between 1 and 100."}).encode("utf-8")
                 data_path = Path("bank/bank-full.csv")
                 if not data_path.exists():
                     return 404, response_headers, json.dumps({"error": "Dataset file not found"}).encode("utf-8")
@@ -269,7 +337,7 @@ def dispatch_api_request(
                 return 200, response_headers, json.dumps(out).encode("utf-8")
 
             if path == "/api/experiments":
-                experiments = get_all_experiments()
+                experiments = get_all_experiments(db_path=API_DB_PATH)
                 out = {"count": len(experiments), "experiments": experiments}
                 return 200, response_headers, json.dumps(out).encode("utf-8")
 
@@ -278,7 +346,7 @@ def dispatch_api_request(
 
             if path.startswith("/api/experiments/"):
                 exp_id = path.replace("/api/experiments/", "").strip()
-                exp = get_experiment_by_id(exp_id)
+                exp = get_experiment_by_id(exp_id, db_path=API_DB_PATH)
                 if not exp:
                     return 404, response_headers, json.dumps({"error": f"Experiment {exp_id} not found"}).encode("utf-8")
                 metrics_file = Path(f"results/metrics/{exp_id}.json")
@@ -349,29 +417,37 @@ def dispatch_api_request(
                 o3_manifest = _load_json_safe(
                     Path(f"results/metrics/{latest_o3.stem}_manifest.json") if latest_o3 else None
                 )
-                ec = o3_manifest.get("energy_carbon", {})
+                ec = o3_m.get("energy_accounting", {})
+                if not isinstance(ec, dict):
+                    ec = {}
+                if not ec:
+                    ec = o3_manifest.get("energy_carbon", {})
                 assumptions = ec.get("assumptions", {})
-                sel = o3_m.get("selected_candidate", {})
+                o2_energy = o2_m.get("energy_accounting", {})
+                if not isinstance(o2_energy, dict):
+                    o2_energy = {}
                 data = {
                     "o3_experiment_id": o3_m.get("experiment_id"),
                     "o2_experiment_id": o2_m.get("experiment_id"),
                     "host_environment": o3_manifest.get("software", {}).get("platform", "Windows"),
                     "is_measured": bool(ec.get("is_measured", False)),
-                    "method": ec.get("method", "tdp_cpu_proxy_model"),
-                    "status": ec.get("status", "proxy_estimated"),
+                    "method": ec.get("method", "unavailable"),
+                    "status": ec.get("status", "unavailable"),
                     "carbon_status": ec.get("carbon_status", "unavailable"),
                     "idle_power_watts": assumptions.get("idle_power_watts", 15.0),
                     "max_tdp_watts": assumptions.get("max_tdp_watts", 65.0),
                     "logical_cpu_count": assumptions.get("logical_cpu_count"),
                     "grid_carbon_intensity_g_per_kwh": assumptions.get("grid_carbon_intensity_g_per_kwh"),
                     "carbon_intensity_source": assumptions.get("carbon_intensity_source"),
-                    "o3_energy_proxy_joules": sel.get("energy_proxy_joules"),
-                    "o3_carbon_proxy_grams": sel.get("carbon_proxy_grams"),
+                    "o3_energy_proxy_joules": ec.get("total_joules"),
+                    "o3_energy_per_candidate_joules": ec.get("per_candidate_joules"),
+                    "o3_carbon_proxy_grams": ec.get("total_carbon_grams"),
                     "o3_runtime_seconds": o3_m.get("budget_consumed", {}).get("wall_clock_seconds"),
                     "o2_runtime_seconds": o2_m.get("telemetry", {}).get("wall_clock_seconds"),
-                    "o2_energy_status": o2_m.get("telemetry", {}).get("energy", {}).get("status", "hardware_unsupported"),
-                    "o2_energy_joules": o2_m.get("telemetry", {}).get("energy", {}).get("energy_joules"),
-                    "limitations": ec.get("limitations", []),
+                    "o2_energy_status": o2_energy.get("status", o2_m.get("telemetry", {}).get("energy", {}).get("status", "unavailable")),
+                    "o2_energy_joules": o2_energy.get("total_joules", o2_m.get("telemetry", {}).get("energy", {}).get("energy_joules")),
+                    "o2_energy_per_candidate_joules": o2_energy.get("per_candidate_joules"),
+                    "limitations": ec.get("limitations", ["No comparable O2/O3 energy accounting is available for legacy artifacts."]),
                 }
                 return 200, response_headers, json.dumps(data).encode("utf-8")
 
@@ -402,7 +478,7 @@ def dispatch_api_request(
                     if sc is not None and (entry["best_val_score"] is None or sc > entry["best_val_score"]):
                         entry["best_val_score"] = round(float(sc), 5)
                 rungs = [rungs_map[k] for k in sorted(rungs_map.keys())]
-                db_cands = get_candidates_for_experiment(exp_id) if exp_id else []
+                db_cands = get_candidates_for_experiment(exp_id, db_path=API_DB_PATH) if exp_id else []
                 return 200, response_headers, json.dumps({
                     "experiment_id": exp_id,
                     "budget_consumed": o3_m.get("budget_consumed", {}),
@@ -417,7 +493,7 @@ def dispatch_api_request(
                 o3_m = _load_json_safe(latest_o3)
                 o2_m = _load_json_safe(latest_o2)
                 o3_manifest = _load_json_safe(Path(f"results/metrics/{latest_o3.stem}_manifest.json") if latest_o3 else None)
-                acc_report = _load_json_safe(Path("results/acceptance/acceptance_report.json"))
+                acc_report = _load_json_safe(Path("results/acceptance/acceptance_report_current.json"))
                 return 200, response_headers, json.dumps({
                     "o3_metrics": o3_m,
                     "o3_manifest": o3_manifest,
@@ -478,20 +554,19 @@ def dispatch_api_request(
                 }).encode("utf-8")
 
             if path == "/api/acceptance":
-                report_path = Path("results/acceptance/acceptance_report.json")
-                if not report_path.exists():
-                    report = run_full_acceptance_suite()
-                else:
-                    try:
-                        with open(report_path, "r", encoding="utf-8") as f:
-                            report = json.load(f)
-                    except Exception:
-                        report = run_full_acceptance_suite()
+                report_path = Path("results/acceptance/acceptance_report_current.json")
+                report = _load_json_safe(report_path)
+                if not report:
+                    report = {
+                        "overall_status": "NOT_RUN",
+                        "all_passed": False,
+                        "message": "No current acceptance report exists. Run scripts/run_acceptance.py explicitly; GET requests never generate or overwrite evidence.",
+                    }
                 return 200, response_headers, json.dumps(report).encode("utf-8")
 
             if path == "/api/reports/export":
                 fmt = query.get("format", ["json"])[0].lower()
-                experiments = get_all_experiments()
+                experiments = get_all_experiments(db_path=API_DB_PATH)
                 if fmt == "csv":
                     output = io.StringIO()
                     if experiments:
@@ -514,12 +589,27 @@ def dispatch_api_request(
             return 404, response_headers, json.dumps({"error": f"Path {path} not found"}).encode("utf-8")
 
         elif method == "POST":
-            payload = json.loads(body_bytes.decode("utf-8")) if body_bytes else {}
+            try:
+                payload = json.loads(body_bytes.decode("utf-8")) if body_bytes else {}
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                return 400, response_headers, json.dumps({"error": "Request body must be valid UTF-8 JSON."}).encode("utf-8")
+            if not isinstance(payload, dict):
+                return 400, response_headers, json.dumps({"error": "JSON request body must be an object."}).encode("utf-8")
+
+            if path == "/api/dataset/validate":
+                info = _default_dataset_info()
+                if not info.get("exists"):
+                    return 404, response_headers, json.dumps(info).encode("utf-8")
+                validation = info.get("validation", {})
+                return 200, response_headers, json.dumps({
+                    "status": "VALID" if not validation.get("errors") else "INVALID",
+                    "dataset": info,
+                }).encode("utf-8")
 
             if path == "/api/predict":
                 from scripts.predict_customer import validate_customer
 
-                start_time = time.time()
+                start_time = time.perf_counter()
                 validation_errors = validate_customer(payload)
                 if validation_errors:
                     return 400, response_headers, json.dumps({
@@ -563,7 +653,7 @@ def dispatch_api_request(
 
                 decision_default = "yes" if proba >= 0.50 else "no"
                 decision_optimal = "yes" if proba >= optimal_th else "no"
-                latency_ms = round((time.time() - start_time) * 1000.0, 2)
+                latency_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
 
                 feature_names = bundle.get("feature_names_out") or preprocessor.get_feature_names_out()
                 explanation = compute_local_feature_ablation(
@@ -578,6 +668,7 @@ def dispatch_api_request(
                     optimal_threshold=optimal_th,
                     latency_ms=latency_ms,
                     model_id=bundle_path.stem,
+                    db_path=API_DB_PATH,
                 )
 
                 res = {
@@ -597,14 +688,23 @@ def dispatch_api_request(
                     return 409, response_headers, json.dumps({"error": "An experiment is already running."}).encode("utf-8")
 
                 task_type = str(payload.get("task_type", "multifidelity")).lower()
-                budget = float(payload.get("budget", 60.0))
-                seed = int(payload.get("seed", 42))
-                candidates = int(payload.get("candidates", 12))
+                try:
+                    budget = float(payload.get("budget", 60.0))
+                    seed = int(payload.get("seed", 42))
+                    candidates = int(payload.get("candidates", 12))
+                except (TypeError, ValueError):
+                    return 400, response_headers, json.dumps({"error": "budget, seed, and candidates must be numeric."}).encode("utf-8")
                 strategy = str(payload.get("strategy", "knee_point"))
                 cost_metric = str(payload.get("cost_metric", "carbon_proxy_grams"))
 
-                if budget <= 0 or candidates < 1:
+                if task_type not in {"multifidelity", "baseline"}:
+                    return 400, response_headers, json.dumps({"error": "task_type must be 'multifidelity' or 'baseline'."}).encode("utf-8")
+                if not math.isfinite(budget) or budget <= 0 or candidates < 1:
                     return 400, response_headers, json.dumps({"error": "budget must be > 0 and candidates >= 1"}).encode("utf-8")
+                if strategy not in {"knee_point", "best_quality", "lowest_cost"}:
+                    return 400, response_headers, json.dumps({"error": "strategy must be knee_point, best_quality, or lowest_cost."}).encode("utf-8")
+                if cost_metric not in {"wall_clock_seconds", "energy_proxy_joules", "carbon_proxy_grams"}:
+                    return 400, response_headers, json.dumps({"error": "Unsupported cost_metric."}).encode("utf-8")
 
                 thread = threading.Thread(
                     target=_run_experiment_thread,
@@ -622,7 +722,7 @@ def dispatch_api_request(
                     "strategy": strategy,
                     "cost_metric": cost_metric,
                 }
-                return 200, response_headers, json.dumps(res).encode("utf-8")
+                return 202, response_headers, json.dumps(res).encode("utf-8")
 
             return 404, response_headers, json.dumps({"error": f"POST {path} not found"}).encode("utf-8")
 
@@ -630,7 +730,7 @@ def dispatch_api_request(
 
     except Exception as exc:
         logger.exception("Error processing %s %s: %s", method, path, exc)
-        return 500, response_headers, json.dumps({"error": str(exc)}).encode("utf-8")
+        return 500, response_headers, json.dumps({"error": "Internal server error."}).encode("utf-8")
 
 
 class AutoMLApiHandler(BaseHTTPRequestHandler):
@@ -662,8 +762,8 @@ class AutoMLApiHandler(BaseHTTPRequestHandler):
 
 def run_server(host: str = "127.0.0.1", port: int = 8000) -> None:
     """Launch the multi-threaded HTTP server."""
-    init_db()
-    sync_experiments_from_disk()
+    init_db(API_DB_PATH)
+    sync_experiments_from_disk(db_path=API_DB_PATH)
 
     server_address = (host, port)
     httpd = ThreadingHTTPServer(server_address, AutoMLApiHandler)

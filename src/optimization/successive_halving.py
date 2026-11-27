@@ -219,6 +219,7 @@ class SuccessiveHalvingController:
             "ece": calibration_error,
             "estimator_name": candidate.estimator_name,
             "hyperparameters": candidate.hyperparameters,
+            "energy": telemetry.energy.to_dict(),
         }
 
         return CandidateEvaluation(

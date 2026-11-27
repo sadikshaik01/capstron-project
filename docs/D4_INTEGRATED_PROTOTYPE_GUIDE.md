@@ -1,5 +1,10 @@
 # Deliverable D4: Integrated Prototype, Web Dashboard & REST API Guide
 
+> **Correction notice (2026-11-28):** Consult `API_DOCUMENTATION.md` for the
+> current implemented API contract. In particular, `/api/dataset/validate` is
+> now implemented, while claims for endpoints not listed there should be
+> treated as historical documentation, not live functionality.
+
 **Project Title:** A Budget-Aware Automated Machine Learning Framework with Multi-Fidelity Optimization and Explainable Model Selection  
 **Project ID:** KLCAP-2026-00160  
 **Target Milestone:** Objective 4 (O4) Complete Integrated Prototype  

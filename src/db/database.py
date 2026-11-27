@@ -140,7 +140,12 @@ def init_db(db_path: str | Path = DEFAULT_DB_PATH) -> None:
 
 
 def record_experiment(exp_dict: Mapping[str, Any], db_path: str | Path = DEFAULT_DB_PATH) -> None:
-    """Insert or replace an experiment record in SQLite."""
+    """Insert an experiment record without mutating an existing audit row.
+
+    Experiment identifiers are immutable evidence IDs.  Replaying the disk
+    synchronisation must not overwrite an older database record or reset its
+    timestamp, so a duplicate ID is deliberately ignored.
+    """
     conn = get_db_connection(db_path)
     cursor = conn.cursor()
 
@@ -156,7 +161,7 @@ def record_experiment(exp_dict: Mapping[str, Any], db_path: str | Path = DEFAULT
         hp_str = str(hp) if hp is not None else "{}"
 
     cursor.execute("""
-    INSERT OR REPLACE INTO experiments (
+    INSERT OR IGNORE INTO experiments (
         experiment_id, algorithm, dataset, seed, budget, runtime, model,
         hyperparameters, validation_score, test_accuracy, test_precision,
         test_recall, test_f1, test_roc_auc, calibration_error, cpu_usage,
@@ -305,14 +310,16 @@ def get_overview_statistics(db_path: str | Path = DEFAULT_DB_PATH) -> dict[str, 
 
     conn.close()
 
+    has_experiment_data = bool(total_exps)
     return {
         "total_experiments": total_exps,
-        "best_roc_auc": round(float(agg["best_auc"]), 4) if agg and agg["best_auc"] is not None else 0.8060,
-        "best_f1_score": round(float(agg["best_f1"]), 4) if agg and agg["best_f1"] is not None else 0.4899,
-        "avg_runtime_seconds": round(float(agg["avg_time"]), 2) if agg and agg["avg_time"] is not None else 65.4,
+        "best_roc_auc": round(float(agg["best_auc"]), 4) if agg and agg["best_auc"] is not None else None,
+        "best_f1_score": round(float(agg["best_f1"]), 4) if agg and agg["best_f1"] is not None else None,
+        "avg_runtime_seconds": round(float(agg["avg_time"]), 2) if agg and agg["avg_time"] is not None else None,
         "total_predictions_served": total_preds,
         "best_model": dict(best_model_row) if best_model_row else None,
-        "system_status": "OPERATIONAL",
+        "system_status": "EVIDENCE_AVAILABLE" if has_experiment_data else "NO_EXPERIMENT_DATA",
+        "data_available": has_experiment_data,
         "dataset_name": "UCI Bank Marketing (bank/bank-full.csv)",
         "project_id": "KLCAP-2026-00160",
     }
@@ -323,10 +330,14 @@ def record_candidates(
     candidate_rows: Sequence[Mapping[str, Any]],
     db_path: str | Path = DEFAULT_DB_PATH,
 ) -> int:
-    """Replace and store candidate-level evaluation records for an experiment."""
+    """Store candidate-level evidence once without replacing existing rows."""
     conn = get_db_connection(db_path)
     cursor = conn.cursor()
-    cursor.execute("DELETE FROM candidates WHERE experiment_id = ?", (experiment_id,))
+    cursor.execute("SELECT COUNT(*) AS count FROM candidates WHERE experiment_id = ?", (experiment_id,))
+    if int(cursor.fetchone()["count"]) > 0:
+        conn.close()
+        logger.info("Candidate evidence already exists for %s; preserving it unchanged.", experiment_id)
+        return 0
 
     inserted = 0
     for row in candidate_rows:

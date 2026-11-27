@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -222,6 +223,9 @@ def validate_customer(record: dict[str, Any]) -> list[str]:
             num = float(val)
         except (TypeError, ValueError):
             errors.append(f"'{col}' must be numeric; got {val!r}")
+            continue
+        if not math.isfinite(num):
+            errors.append(f"'{col}' must be a finite number; got {val!r}")
             continue
         if not (lo <= num <= hi):
             errors.append(

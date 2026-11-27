@@ -14,9 +14,24 @@ import os
 import platform
 import threading
 import time
+from hashlib import sha256
 from typing import Any, Optional
 
 import psutil
+
+
+def hardware_fingerprint() -> str:
+    """Return a non-secret, coarse host fingerprint for envelope comparison."""
+    fields = {
+        "system": platform.system(),
+        "release": platform.release(),
+        "machine": platform.machine(),
+        "processor": platform.processor(),
+        "logical_cpus": psutil.cpu_count(logical=True),
+        "physical_cpus": psutil.cpu_count(logical=False),
+    }
+    canonical = "|".join(f"{key}={fields[key]}" for key in sorted(fields))
+    return sha256(canonical.encode("utf-8")).hexdigest()
 
 
 @dataclass(frozen=True)

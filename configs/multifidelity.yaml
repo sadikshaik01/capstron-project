@@ -51,6 +51,12 @@ preprocessing:
   categorical_imputer: most_frequent
   numeric_imputer: median
 
+# This benchmark's canonical test rows have already been used historically.
+# New runs remain exploratory unless an externally issued acceptance lock is
+# configured and verified by the runner.
+evaluation:
+  mode: exploratory
+
 multifidelity:
   # Search time budget in seconds (can be overridden via CLI --budget)
   time_budget_seconds: 60.0

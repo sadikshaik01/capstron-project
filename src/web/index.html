@@ -178,6 +178,9 @@
     .rung-bar { height: 100%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-violet)); }
     .rung-meta { font-size: 0.8rem; color: var(--text-secondary); }
     code { font-family: 'JetBrains Mono', monospace; font-size: 0.8em; color: #93c5fd; }
+    .dashboard-notice { display:none; margin: 12px 20px 0; padding: 10px 12px; border-radius: 7px; font-size: 0.82rem; }
+    .dashboard-notice.error { display:block; color:#fecdd3; background:rgba(244,63,94,.13); border:1px solid rgba(244,63,94,.35); }
+    .dashboard-notice.info { display:block; color:#bfdbfe; background:rgba(59,130,246,.12); border:1px solid rgba(59,130,246,.3); }
     @media (max-width: 980px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; height: auto; position: static; }
@@ -215,11 +218,12 @@
     <header class="topbar">
       <div class="page-header-title" id="topbar-title">1. Overview</div>
       <div class="topbar-meta">
-        <div class="status-pill"><span class="status-dot"></span><span id="system-status-text">SYSTEM OPERATIONAL</span></div>
+        <div class="status-pill"><span class="status-dot"></span><span id="system-status-text">LOADING LIVE DATA</span></div>
         <button class="btn btn-secondary" onclick="refreshDashboard()" style="padding:6px 12px;font-size:0.78rem;">Refresh Data</button>
       </div>
     </header>
 
+    <div id="dashboard-notice" class="dashboard-notice" role="status"></div>
     <div class="content-body">
 
       <!-- 1. OVERVIEW -->
@@ -238,13 +242,13 @@
         <div class="panel">
           <div class="panel-header"><div class="panel-title">End-to-End Pipeline Status</div><span class="badge badge-rf" id="ov-dataset-badge">Dataset: UCI Bank Marketing</span></div>
           <div class="workflow-strip" id="ov-workflow-strip">
-            <div class="wf-step"><strong>1. Dataset</strong><span id="wf-ds">45,211 rows loaded</span></div>
+            <div class="wf-step"><strong>1. Dataset</strong><span id="wf-ds">Loading dataset evidence</span></div>
             <div class="wf-step"><strong>2. Preprocessing</strong><span>Excludes duration &rarr; 50 cols</span></div>
             <div class="wf-step"><strong>3. Candidates</strong><span id="wf-cands">rf, extra_tree, lrl1, lrl2</span></div>
             <div class="wf-step"><strong>4. Multi-Fidelity</strong><span id="wf-mf">Successive Halving</span></div>
             <div class="wf-step"><strong>5. Pareto Select</strong><span id="wf-pareto">Constrained knee-point</span></div>
             <div class="wf-step"><strong>6. Explainability</strong><span id="wf-exp">Perm. imp. &amp; threshold</span></div>
-            <div class="wf-step"><strong>7. Final Results</strong><span id="wf-res">Held-out test verified</span></div>
+            <div class="wf-step"><strong>7. Final Results</strong><span id="wf-res">Acceptance evidence loading</span></div>
           </div>
         </div>
       </section>
@@ -344,7 +348,8 @@
       <!-- 7. MODEL COMPARISON -->
       <section id="tab-comparison" class="tab-pane">
         <div class="page-intro">
-          <p><strong>Model &amp; Run Comparison:</strong> Compares full-fidelity finalists from the latest O3 run alongside all historical O2 and O3 experiments stored in SQLite.</p>
+            <p><strong>Model &amp; Run Comparison:</strong> Shows O3 finalists and historical O2/O3 run records. Historical records are exploratory unless a report explicitly labels them independent acceptance evidence.</p>
+            <p id="comparison-evidence-note" style="color:var(--text-muted);font-size:.82rem;margin-top:8px;">Loading O2/O3 evidence context...</p>
         </div>
         <div class="grid-2">
           <div class="chart-box">
@@ -353,9 +358,9 @@
             <div class="chart-caption">Green bar highlights the selected candidate. Source: /api/charts/diagnostics</div>
           </div>
           <div class="chart-box">
-            <div class="chart-title">Chart C: Model Quality vs Execution Runtime</div>
+            <div class="chart-title">Chart C: O3 Finalist Validation Quality vs Candidate Runtime</div>
             <div class="chart-wrap"><canvas id="chart-perf-runtime"></canvas></div>
-            <div class="chart-caption">Shows O3 finalists vs O2 reference runtime. Source: /api/charts/diagnostics</div>
+            <div class="chart-caption">O3 candidate-level values only. Use the historical-runs table and acceptance report for cross-method evidence. Source: /api/charts/diagnostics</div>
           </div>
         </div>
         <div class="panel" style="margin-top:20px;">
@@ -553,6 +558,16 @@
     });
 
     let cached = {};
+    function setDashboardNotice(message, level = 'info') {
+      const notice = document.getElementById('dashboard-notice');
+      notice.className = `dashboard-notice ${level}`;
+      notice.innerText = message;
+    }
+    function clearDashboardNotice() {
+      const notice = document.getElementById('dashboard-notice');
+      notice.className = 'dashboard-notice';
+      notice.innerText = '';
+    }
     async function fetchJson(key, url) {
       const res = await fetch(url);
       if (!res.ok) throw new Error(`${url} returned ${res.status}`);
@@ -635,7 +650,7 @@
     function drawComparisonCharts(diag) {
       const cands = diag.candidates || [];
       const sel = diag.selected_candidate_id;
-      drawBarChart('chart-model-perf', cands.map(c => ({ label: c.candidate_id, val: c.quality_scores?.roc_auc || 0, id: c.candidate_id })), 'label', 'val', it => it.id === sel ? '#10b981' : '#6366f1', 'Full-Fidelity Candidates (Validation ROC-AUC)');
+      drawBarChart('chart-model-perf', cands.map(c => ({ label: c.candidate_id, val: c.quality_scores?.roc_auc || 0, id: c.candidate_id })), 'label', 'val', it => it.id === sel ? '#10b981' : '#6366f1', 'O3 Full-Fidelity Candidates (Validation ROC-AUC)');
       const cv = prepCanvas('chart-perf-runtime'); if (!cv) return;
       const { ctx, w, h } = cv;
       const pts = cands.map(c => ({ id: c.candidate_id, x: c.cost_measurements?.wall_clock_seconds || 0, y: c.quality_scores?.roc_auc || 0, sel: c.candidate_id === sel }));
@@ -791,7 +806,9 @@
           fetchJson('latest', '/api/results/latest'),
           fetchJson('diag', '/api/charts/diagnostics'),
         ]);
-        const o3 = resLatest.o3_metrics || {}, sel = o3.selected_candidate || {}, tm = o3.test_metrics_default_threshold || {}, bc = o3.budget_consumed || {};
+        clearDashboardNotice();
+        document.getElementById('system-status-text').innerText = ov.system_status || 'LIVE DATA LOADED';
+        const o3 = resLatest.o3_metrics || {}, sel = o3.selected_candidate || {}, tm = o3.test_metrics_default_threshold || {}, bc = o3.budget_consumed || {}, ea = o3.energy_accounting || {}, acc = resLatest.acceptance || {};
         document.getElementById('ov-model').innerText = sel.estimator_name || '--';
         document.getElementById('ov-exp-id').innerText = o3.experiment_id || 'No O3 run';
         document.getElementById('ov-roc').innerText = tm.roc_auc != null ? Number(tm.roc_auc).toFixed(4) : '--';
@@ -803,13 +820,15 @@
         const finTot = (mf.rungs || []).reduce((a, r) => a + (r.completed || 0), 0);
         document.getElementById('ov-evals').innerText = `${totalEv} / ${prunedTot} / ${finTot}`;
         document.getElementById('ov-promoted').innerText = `Evaluations / Pruned / Finalists`;
-        document.getElementById('ov-energy').innerText = sel.energy_proxy_joules != null ? `${Number(sel.energy_proxy_joules).toFixed(1)} J` : 'N/A';
-        document.getElementById('ov-carbon').innerText = sel.carbon_proxy_grams != null ? `Carbon Est: ${Number(sel.carbon_proxy_grams).toFixed(4)} gCO2` : 'Carbon: Unavailable';
+        document.getElementById('ov-energy').innerText = ea.total_joules != null ? `${Number(ea.total_joules).toFixed(1)} J` : 'N/A';
+        document.getElementById('ov-carbon').innerText = ea.total_carbon_grams != null ? `Carbon Est: ${Number(ea.total_carbon_grams).toFixed(4)} gCO2` : 'Carbon: Unavailable';
 
         document.getElementById('ds-total-instances').innerText = Number(ds.total_instances || 0).toLocaleString();
         document.getElementById('ds-total-features').innerText = `${ds.total_features} -> ${ds.encoded_dimensions}`;
         document.getElementById('ds-positive-ratio').innerText = ds.class_distribution?.positive_ratio ? (ds.class_distribution.positive_ratio*100).toFixed(1)+'%' : '--';
         document.getElementById('ds-excluded').innerText = `Excluded: ${(ds.excluded_features || []).join(', ')}`;
+        document.getElementById('wf-ds').innerText = ds.total_instances != null ? `${Number(ds.total_instances).toLocaleString()} rows validated` : 'Dataset unavailable';
+        document.getElementById('wf-res').innerText = acc.overall_status ? `Acceptance: ${acc.overall_status}` : 'No current acceptance report';
 
         // Preview table
         const prev = await fetchJson('prev', '/api/dataset/preview?limit=8');
@@ -824,6 +843,10 @@
 
         // Comparison table
         document.getElementById('comparison-tbody').innerHTML = (cmp.comparison_table || []).slice().reverse().map(m => `<tr><td><code>${esc(String(m.experiment_id).slice(0,22))}...</code></td><td>${esc(m.task)}</td><td>${m.budget}s</td><td>${m.runtime != null ? Number(m.runtime).toFixed(2)+'s' : '-'}</td><td>${esc(m.model)}</td><td><strong>${m.test_roc_auc != null ? Number(m.test_roc_auc).toFixed(4) : '-'}</strong></td><td>${m.test_f1 != null ? Number(m.test_f1).toFixed(4) : '-'}</td><td>${m.test_f1_optimal_thresh != null ? Number(m.test_f1_optimal_thresh).toFixed(4) : '-'}</td><td>${m.calibration_error != null ? Number(m.calibration_error).toFixed(4) : '-'}</td><td>${m.energy_proxy_joules != null ? Number(m.energy_proxy_joules).toFixed(1) : 'N/A'}</td></tr>`).join('');
+        const o2ref = diag.o2_reference || {};
+        document.getElementById('comparison-evidence-note').innerText = o2ref.experiment_id
+          ? `Latest O2 reference: ${o2ref.experiment_id} | runtime ${o2ref.runtime_seconds ?? 'unavailable'} s | test ROC-AUC ${o2ref.test_roc_auc ?? 'unavailable'}. This display does not establish an acceptance comparison without a matching frozen evidence envelope.`
+          : 'No O2 reference artifact is available for a live comparison context.';
 
         // Pareto rationale
         document.getElementById('pareto-rationale-text').innerText = `${pareto.selection_rationale} (Cost: ${pareto.cost_metric}, Carbon Mode: ${pareto.carbon_normalised_status})`;
@@ -839,10 +862,11 @@
 
         // Telemetry
         document.getElementById('tel-o3-energy').innerText = tel.o3_energy_proxy_joules != null ? `${Number(tel.o3_energy_proxy_joules).toFixed(2)} J` : 'N/A';
-        document.getElementById('tel-o3-energy-sub').innerText = `TDP ${tel.idle_power_watts}W–${tel.max_tdp_watts}W (is_measured=false)`;
+        document.getElementById('tel-o3-energy-sub').innerText = `TDP ${tel.idle_power_watts ?? '?'}W–${tel.max_tdp_watts ?? '?'}W (is_measured=${Boolean(tel.is_measured)})`;
         document.getElementById('tel-o3-carbon').innerText = tel.o3_carbon_proxy_grams != null ? `${Number(tel.o3_carbon_proxy_grams).toFixed(5)} gCO2` : 'Unavailable';
         document.getElementById('tel-o3-carbon-sub').innerText = tel.grid_carbon_intensity_g_per_kwh != null ? `${tel.grid_carbon_intensity_g_per_kwh} gCO2/kWh (${tel.carbon_status})` : tel.carbon_status;
-        document.getElementById('tel-o2-energy').innerText = tel.o2_energy_joules != null ? `${tel.o2_energy_joules} J` : 'Not Measured (null)';
+        document.getElementById('tel-o2-energy').innerText = tel.o2_energy_joules != null ? `${tel.o2_energy_joules} J` : 'Unavailable';
+        document.getElementById('tel-o2-energy-sub').innerText = `Status: ${tel.o2_energy_status || 'unavailable'}${tel.o2_energy_per_candidate_joules != null ? ` | ${Number(tel.o2_energy_per_candidate_joules).toFixed(3)} J/candidate` : ''}`;
         document.getElementById('tel-methodology-note').innerHTML = `Host: <code>${esc(tel.host_environment)}</code> | Method: <code>${esc(tel.method)}</code> | <code>is_measured=${tel.is_measured}</code><br>` + (tel.limitations || []).map(l => `&bull; ${esc(l)}`).join('<br>');
 
         // Final results & acceptance
@@ -851,21 +875,23 @@
           <div class="kpi-card"><div class="kpi-label">Selected Model</div><div class="kpi-value">${esc(sel.estimator_name || '-')}</div><div class="kpi-sub">${esc(sel.candidate_id || '-')} (${o3.selection_strategy || '-'})</div></div>
           <div class="kpi-card"><div class="kpi-label">Test ROC-AUC / ECE</div><div class="kpi-value">${tm.roc_auc != null ? Number(tm.roc_auc).toFixed(4) : '-'}</div><div class="kpi-sub">ECE: ${o3.calibration?.expected_calibration_error != null ? Number(o3.calibration.expected_calibration_error).toFixed(4) : '-'}</div></div>
           <div class="kpi-card"><div class="kpi-label">Budget / Runtime</div><div class="kpi-value">${bc.wall_clock_seconds ?? '-'}s</div><div class="kpi-sub">Budget: ${bc.budget_limit_seconds ?? '-'}s (${bc.total_evaluations ?? '-'} evals)</div></div>
-          <div class="kpi-card"><div class="kpi-label">Proxy Energy / Carbon</div><div class="kpi-value">${sel.energy_proxy_joules != null ? Number(sel.energy_proxy_joules).toFixed(1)+' J' : 'N/A'}</div><div class="kpi-sub">${sel.carbon_proxy_grams != null ? Number(sel.carbon_proxy_grams).toFixed(5)+' gCO2 est.' : 'Unavailable'}</div></div>`;
+          <div class="kpi-card"><div class="kpi-label">Proxy Energy / Carbon</div><div class="kpi-value">${ea.total_joules != null ? Number(ea.total_joules).toFixed(1)+' J' : 'N/A'}</div><div class="kpi-sub">${ea.total_carbon_grams != null ? Number(ea.total_carbon_grams).toFixed(5)+' gCO2 est.' : 'Unavailable'}</div></div>`;
         document.getElementById('what-results-mean').innerText =
-          `The multi-fidelity Successive Halving orchestrator completed ${bc.total_evaluations ?? 0} evaluations in ${bc.wall_clock_seconds ?? '-'}s (well inside the ${bc.budget_limit_seconds ?? '-'}s budget) and selected ${sel.candidate_id || 'the finalist'} with Test ROC-AUC ${tm.roc_auc != null ? Number(tm.roc_auc).toFixed(4) : '-'}. While KPI-1 (+5% AUC gain over FLAML) honestly FAILS because early pruning trades slight accuracy for speed, the system achieves strong time efficiency, low calibration error (<= 0.05), and +99%+ recall recovery via validation-only threshold tuning.`;
+          `Latest O3 artifact: ${o3.experiment_id || 'unavailable'}; ${bc.total_evaluations ?? 'unknown'} search evaluations; search runtime ${bc.wall_clock_seconds ?? 'unavailable'} s; test ROC-AUC ${tm.roc_auc != null ? Number(tm.roc_auc).toFixed(4) : 'unavailable'}. Current acceptance status: ${acc.overall_status || 'NOT RUN'}. Historical artifacts are exploratory unless explicitly labelled as independent acceptance evidence.`;
 
-        const acc = resLatest.acceptance || {};
         const accTbody = document.getElementById('acceptance-kpi-tbody');
         accTbody.innerHTML = '';
         Object.entries(acc.acceptance_criteria || {}).forEach(([k, v]) => accTbody.innerHTML += `<tr><td><strong>${esc(k)}</strong></td><td>${esc(v.title)}</td><td>${statusBadge(v.status)}</td><td>${esc(v.details)}</td></tr>`);
         Object.entries(acc.negative_tests || {}).forEach(([k, v]) => accTbody.innerHTML += `<tr><td><strong>${esc(k)}</strong></td><td>${esc(v.title)}</td><td>${statusBadge(v.status)}</td><td>${esc(v.details)}</td></tr>`);
         Object.entries(acc.kpi_summary || {}).forEach(([k, v]) => accTbody.innerHTML += `<tr><td><strong>${esc(k)}</strong></td><td>Target: ${esc(v.target)}</td><td>${statusBadge(v.status)}</td><td>${esc(v.notes)}</td></tr>`);
+        if (!accTbody.innerHTML) accTbody.innerHTML = '<tr><td colspan="4">No current acceptance report. Run the explicit acceptance harness to create evidence.</td></tr>';
 
         const activeTab = document.querySelector('.tab-pane.active')?.id;
         if (activeTab) renderVisibleCharts(activeTab);
       } catch (err) {
         console.error('Refresh error:', err);
+        document.getElementById('system-status-text').innerText = 'DATA LOAD ERROR';
+        setDashboardNotice(`Could not load live dashboard data: ${err.message}. Existing values may be stale.`, 'error');
       }
     }
 
@@ -888,6 +914,9 @@
         strategy: document.getElementById('exp-strategy').value,
         cost_metric: document.getElementById('exp-cost-metric').value,
       };
+      if (!window.confirm(`Queue a ${payload.task_type} experiment with a ${payload.budget}s budget? This may consume local compute resources and creates a new exploratory artifact unless a locked acceptance configuration is used.`)) {
+        return;
+      }
       const btn = document.getElementById('btn-launch-exp'), fb = document.getElementById('exp-launch-feedback');
       btn.disabled = true; fb.innerText = 'Queuing experiment...';
       try {

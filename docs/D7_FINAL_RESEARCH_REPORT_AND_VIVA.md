@@ -1,5 +1,11 @@
 # Deliverable D7: Final Research Report, Viva Defense Script & Demonstration Guide
 
+> **Historical-results notice (2026-11-28):** Numerical performance and
+> acceptance claims below predate the evidence-gated correction. They remain
+> historical exploratory records and must not be presented as independent final
+> acceptance evidence. See `FINAL_VALIDATION_REPORT.md` and
+> `VIVA_PREPARATION.md` for the current position.
+
 **Project Title:** A Budget-Aware Automated Machine Learning Framework with Multi-Fidelity Optimization and Explainable Model Selection  
 **Official Specification:** KLCAP-2026-00160 — Budget-Aware AutoML Orchestrator with Multi-Fidelity Search and Carbon-Normalised Model Selection  
 **Department:** Computer Science & Engineering • KL University  

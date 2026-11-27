@@ -1,7 +1,7 @@
 """CLI runner for Automated Acceptance Criteria (AC-1..4) and Negative Tests (NT-1..6).
 
 Usage:
-    python scripts/run_acceptance.py [--output results/acceptance/acceptance_report.json]
+    python scripts/run_acceptance.py [--output results/acceptance/acceptance_report_current.json]
 """
 
 from __future__ import annotations
@@ -23,8 +23,13 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=str,
-        default="results/acceptance/acceptance_report.json",
-        help="Path to output JSON report",
+        default="results/acceptance/acceptance_report_current.json",
+        help="Path to a new JSON report (the legacy report is never overwritten).",
+    )
+    parser.add_argument(
+        "--persist",
+        action="store_true",
+        help="Also append the acceptance records to SQLite. This is off by default to preserve historical evidence.",
     )
     args = parser.parse_args()
 
@@ -32,7 +37,7 @@ def main() -> None:
     print(" Executing KLCAP-2026-00160 Acceptance Criteria & Negative Tests Harness")
     print("==========================================================================")
 
-    report = run_full_acceptance_suite(output_path=args.output)
+    report = run_full_acceptance_suite(output_path=args.output, persist=args.persist)
 
     print("\n--- 1. Acceptance Criteria Verification (AC-1 to AC-4) ---")
     for ac_id, ac_data in report["acceptance_criteria"].items():
@@ -52,17 +57,19 @@ def main() -> None:
 
     print("\n--- 3. Key Performance Indicators (KPI-1 to KPI-6) ---")
     for kpi_id, kpi_info in report["kpi_summary"].items():
-        print(f"[*] {kpi_id}: {kpi_info['status']} (Target: {kpi_info['target']}, Baseline: {kpi_info['baseline']})")
+        print(f"[{kpi_info['status']:12s}] {kpi_id}: {kpi_info['title']}")
+        print(f"    Target: {kpi_info['target']}")
+        print(f"    Baseline: {kpi_info.get('baseline')} | Achieved: {kpi_info.get('achieved')}")
         print(f"    Notes: {kpi_info['notes']}")
 
     print("\n==========================================================================")
     if report["all_passed"]:
-        print(" ALL ACCEPTANCE CRITERIA AND NEGATIVE TESTS PASSED SUCCESSFULLY.")
+        print(" ALL MANDATORY ACCEPTANCE CRITERIA, KPIs, AND NEGATIVE TESTS PASSED.")
         print(f" Full audit record persisted at: {Path(args.output).resolve()}")
         print("==========================================================================")
         sys.exit(0)
     else:
-        print(" VERIFICATION DETECTED ONE OR MORE BLOCKED/FAILED TESTS.")
+        print(" ACCEPTANCE IS NON-PASS: at least one mandatory KPI, criterion, or negative test is not PASS.")
         print(f" See full audit report at: {Path(args.output).resolve()}")
         print("==========================================================================")
         sys.exit(1)

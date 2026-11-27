@@ -49,6 +49,11 @@ preprocessing:
   categorical_imputer: most_frequent
   numeric_imputer: median
 
+# The canonical partition has historical test reuse. Runs against it are
+# explicitly exploratory and cannot be promoted to independent acceptance.
+evaluation:
+  mode: exploratory
+
 baseline:
   # Change this to 60, 120, or 300 (or another positive value) before a run.
   time_budget_seconds: 60
@@ -58,6 +63,13 @@ baseline:
   # joblib temp directory and are opt-in after environment verification.
   n_jobs: 1
   max_iter: null
+
+sustainability:
+  # Software/TDP proxy only; it is not a direct electricity measurement.
+  carbon_intensity_g_per_kwh: 475.0
+  carbon_intensity_source: "IEA Global Average Grid Carbon Intensity (declared proxy)"
+  carbon_intensity_region: "Global_Reference"
+  carbon_intensity_timestamp: "2024"
 
 results:
   root_dir: results

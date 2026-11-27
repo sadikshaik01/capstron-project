@@ -297,6 +297,9 @@ def test_run_multifidelity_experiment_integration(sample_dataset: Path, tmp_path
     assert "metrics" in res
     assert res["summary"]["task"] == "multifidelity_pareto_optimization"
     assert res["summary"]["test_roc_auc"] is not None
+    assert res["manifest"]["configuration"]["multifidelity"]["n_jobs"] == 1
+    assert res["manifest"]["evidence"]["classification"] == "historical_exploratory"
+    assert res["metrics"]["energy_accounting"]["candidate_count"] == res["summary"]["number_of_trials"]
     assert Path(res["paths"]["metrics"]).exists()
     assert Path(res["paths"]["model"]).exists()
 
@@ -340,6 +343,8 @@ def test_run_multifidelity_experiment_with_dedicated_config_and_plots(sample_dat
     assert "experiment_id" in res
     assert res["summary"]["task"] == "multifidelity_pareto_optimization"
     assert res["metrics"]["selection_strategy"] == "knee_point"
+    assert res["manifest"]["configuration"]["multifidelity"]["time_budget_seconds"] == 2.5
+    assert res["manifest"]["split_manifest"]["split_manifest_sha256"]
     assert Path(res["paths"]["metrics"]).exists()
     assert Path(res["paths"]["model"]).exists()
     assert Path(res["paths"]["predictions"]).exists()

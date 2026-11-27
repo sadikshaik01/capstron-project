@@ -1,5 +1,11 @@
 # Requirement-to-Code Traceability
 
+> **Correction notice (2026-11-28):** This legacy table predates the
+> evidence-gated correction. Read `PROJECT_CORRECTION_MASTER_PLAN.md`,
+> `EVIDENCE_MANIFEST.md`, and `KPI_ACCEPTANCE_REPORT.md` for the current
+> status. In particular, historical artifacts are exploratory, and final
+> acceptance is currently NON-PASS pending a locked independent protocol.
+
 Status is evidence-based as of the initial audit. **IMPLEMENTED** means code was located, not that the requirement has passed acceptance.
 
 | Contract requirement | Located code / test | Current status | Evidence or gap |

@@ -1,5 +1,11 @@
 # Deliverable D5: Acceptance & Verification Report (AC-1 to AC-4 & NT-1 to NT-6)
 
+> **Superseded evidence notice (2026-11-28):** This historical document may
+> contain PASS claims produced before the evidence-gated acceptance repair. It
+> is retained for audit only and is not the current decision. Use
+> `KPI_ACCEPTANCE_REPORT.md` and
+> `results/acceptance/acceptance_report_current.json`.
+
 **Project Title:** A Budget-Aware Automated Machine Learning Framework with Multi-Fidelity Optimization and Explainable Model Selection  
 **Project ID:** KLCAP-2026-00160  
 **Target Milestone:** Objective 4 (O4) / Acceptance Criteria & Negative Tests Verification  

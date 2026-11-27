@@ -8,6 +8,7 @@ can be added through configuration rather than by editing the optimizers.
 from __future__ import annotations
 
 from hashlib import sha256
+import json
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -111,3 +112,45 @@ def build_dataset_manifest(
         "missing_value_policy": dataset_config.get("missing_value_policy", "training_only_imputation"),
         "excluded_features": list(dataset_config.get("excluded_features", [])),
     }
+
+
+def fingerprint_indices(indices: Any) -> str:
+    """Create a stable SHA-256 digest for a partition's source row identities."""
+    canonical = "\n".join(str(index) for index in sorted(indices))
+    return sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def build_split_manifest(
+    *,
+    dataset_sha256: str,
+    target_column: str,
+    train_indices: Any,
+    validation_indices: Any,
+    test_indices: Any,
+    train_size: float,
+    validation_size: float,
+    test_size: float,
+    seed: int,
+) -> dict[str, Any]:
+    """Build immutable split evidence without storing customer-level rows.
+
+    The per-partition digests make overlap and later test-partition reuse
+    auditable without placing the raw row identities in public artifacts.
+    """
+    payload = {
+        "dataset_sha256": dataset_sha256,
+        "target_column": target_column,
+        "seed": int(seed),
+        "ratios": {
+            "train_size": float(train_size),
+            "validation_size": float(validation_size),
+            "test_size": float(test_size),
+        },
+        "partitions": {
+            "train": {"row_count": int(len(train_indices)), "indices_sha256": fingerprint_indices(train_indices)},
+            "validation": {"row_count": int(len(validation_indices)), "indices_sha256": fingerprint_indices(validation_indices)},
+            "test": {"row_count": int(len(test_indices)), "indices_sha256": fingerprint_indices(test_indices)},
+        },
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return {**payload, "split_manifest_sha256": sha256(canonical.encode("utf-8")).hexdigest()}

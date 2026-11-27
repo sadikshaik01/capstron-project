@@ -15,14 +15,14 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
-import time
+from copy import deepcopy
 from typing import Any, Callable, Mapping, Optional, Sequence
 import uuid
 
 import numpy as np
 import pandas as pd
 
-from src.data.registry import build_dataset_manifest, load_and_validate_registered_dataset
+from src.data.registry import build_dataset_manifest, build_split_manifest, load_and_validate_registered_dataset
 from src.data.preprocessing import fit_transform_splits
 from src.data.splitter import split_dataset
 from src.experiments.artifacts import (
@@ -46,7 +46,8 @@ from src.experiments.explainability import (
     generate_explainable_selection_report,
     optimize_decision_threshold,
 )
-from src.experiments.telemetry import TelemetryTracker
+from src.experiments.evidence import resolve_evaluation_evidence
+from src.experiments.telemetry import hardware_fingerprint
 from src.metrics.calibration import compute_expected_calibration_error
 from src.metrics.classification import evaluate_classification
 from src.metrics.regret import calculate_search_regret, quality_under_budget
@@ -88,7 +89,7 @@ def run_multifidelity_experiment(
         config_path = resolve_repo_path(config_input, root_path)
         cfg = load_config(config_path)
     else:
-        cfg = dict(config_input)
+        cfg = deepcopy(dict(config_input))
 
     mf_cfg = cfg.get("multifidelity", {})
     base_cfg = cfg.get("baseline", {})
@@ -154,6 +155,26 @@ def run_multifidelity_experiment(
     n_jobs = int(mf_cfg.get("n_jobs", 1))
     sustainability = dict(cfg.get("sustainability", {}))
 
+    # Persist the *resolved* command-line settings, not merely the values that
+    # happened to be present in the YAML before overrides were applied.
+    cfg.setdefault("split", {})["seed"] = random_seed
+    resolved_mf = cfg.setdefault("multifidelity", {})
+    resolved_mf.update({
+        "time_budget_seconds": time_budget,
+        "n_initial_candidates": num_candidates,
+        "growth_factor": eta,
+        "min_fidelity": min_fid,
+        "max_fidelity": max_fid,
+        "strategy": sel_strategy,
+        "cost_metric": requested_cost_metric,
+        "min_finalists": finalists_min,
+        "estimator_list": estimators,
+        "metric": target_metric,
+        "n_jobs": n_jobs,
+        "constraints": active_constraints,
+    })
+    mf_cfg = resolved_mf
+
     # Experiment identifier
     cfg.setdefault("project", {})["experiment_prefix"] = "o3_multifidelity"
     exp_id = create_experiment_id(cfg)
@@ -196,6 +217,30 @@ def run_multifidelity_experiment(
         scale_numeric=scale_numeric,
     )
 
+    dataset_manifest = build_dataset_manifest(
+        df, val_report, cfg["dataset"], dataset_path=dataset_file
+    )
+    split_manifest = build_split_manifest(
+        dataset_sha256=dataset_manifest["sha256"],
+        target_column=target_col,
+        train_indices=split.train_indices,
+        validation_indices=split.validation_indices,
+        test_indices=split.test_indices,
+        train_size=train_size,
+        validation_size=validation_size,
+        test_size=test_size,
+        seed=random_seed,
+    )
+    evidence = resolve_evaluation_evidence(
+        cfg.get("evaluation"), repo_root=root_path, split_manifest=split_manifest
+    )
+    resource_boundary = {
+        "name": "search_fit_only_v1",
+        "included": ["candidate fitting", "validation scoring", "per-candidate CPU/memory telemetry"],
+        "excluded": ["selected-model refit", "final metric calculation", "explainability", "plot creation", "artifact serialization"],
+        "hardware_fingerprint": hardware_fingerprint(),
+    }
+
     # 6. Run Successive Halving Multi-Fidelity Optimizer
     controller = SuccessiveHalvingController(
         X_train=prepared.X_train,
@@ -227,8 +272,11 @@ def run_multifidelity_experiment(
                 "experiment_id": exp_id,
                 "pipeline": "O3_MultiFidelity_Pareto",
                 "status": search_result.status,
-                "configuration": {"budget_seconds": time_budget, "random_seed": random_seed},
-                "dataset": build_dataset_manifest(df, val_report, cfg["dataset"], dataset_path=dataset_file),
+                "configuration": cfg,
+                "dataset": dataset_manifest,
+                "split_manifest": split_manifest,
+                "evidence": evidence,
+                "resource_boundary": resource_boundary,
                 "budget_consumed": dict(search_result.budget_consumed),
                 "recovery_guidance": "Increase the budget or reduce the configured search space; do not select a partial-fidelity candidate.",
             },
@@ -246,6 +294,9 @@ def run_multifidelity_experiment(
         by_candidate.setdefault(ev.candidate_id, []).append(ev)
 
     energy_metadata: dict[str, Any] | None = None
+    total_proxy_joules = 0.0
+    total_proxy_carbon = 0.0
+    has_proxy_carbon = True
     for cand_id, ev_list in by_candidate.items():
         final_evaluations = [
             ev for ev in ev_list
@@ -271,6 +322,11 @@ def run_multifidelity_experiment(
             carbon_intensity_region=sustainability.get("carbon_intensity_region"),
             carbon_intensity_timestamp=sustainability.get("carbon_intensity_timestamp"),
         )
+        total_proxy_joules += j_est
+        if co2_est is None:
+            has_proxy_carbon = False
+        else:
+            total_proxy_carbon += co2_est
 
         model_candidates.append(
             ModelCandidate(
@@ -295,6 +351,18 @@ def run_multifidelity_experiment(
                 fidelity=best_ev.fidelity,
             )
         )
+
+    total_evaluations = len(search_result.evaluations)
+    energy_accounting = {
+        **(energy_metadata or {}),
+        "resource_boundary": resource_boundary["name"],
+        "total_joules": round(total_proxy_joules, 6),
+        "per_candidate_joules": (round(total_proxy_joules / total_evaluations, 6) if total_evaluations else None),
+        "total_carbon_grams": (round(total_proxy_carbon, 9) if has_proxy_carbon else None),
+        "per_candidate_carbon_grams": (round(total_proxy_carbon / total_evaluations, 9) if has_proxy_carbon and total_evaluations else None),
+        "candidate_count": total_evaluations,
+        "notes": "Software/TDP estimates only; direct electricity counters are not available for this search boundary unless explicitly recorded.",
+    }
 
     # 8. Constrained Pareto Model Selection (with honest carbon-normalised fallback if unavailable)
     active_cost_metric = requested_cost_metric
@@ -329,7 +397,9 @@ def run_multifidelity_experiment(
 
     # Retrieve or refit selected model on full training set
     winning_config = next(c for c in controller.candidate_configs if c.candidate_id == selected_cand.candidate_id)
-    final_estimator = create_estimator_from_config(winning_config, n_jobs=-1)
+    # Preserve the declared envelope for the final refit as well; using -1 here
+    # would silently invalidate a serial O2/O3 comparison.
+    final_estimator = create_estimator_from_config(winning_config, n_jobs=n_jobs)
     final_estimator.fit(prepared.X_train, prepared.y_train)
 
     # 9. Evaluate on Validation Set
@@ -496,6 +566,8 @@ def run_multifidelity_experiment(
             "feasibility_audit": pareto_res.feasibility_audit,
         },
         "budget_consumed": search_result.budget_consumed,
+        "energy_accounting": energy_accounting,
+        "evaluation_evidence": evidence,
     }
     write_json(paths["metrics"], compiled_metrics)
     write_json(paths["search_history"], search_history)
@@ -504,19 +576,13 @@ def run_multifidelity_experiment(
     manifest = {
         "experiment_id": exp_id,
         "pipeline": "O3_MultiFidelity_Pareto",
-        "configuration": {
-            "budget_seconds": time_budget,
-            "random_seed": random_seed,
-            "growth_factor": eta,
-            "min_fidelity": min_fid,
-            "max_fidelity": max_fid,
-            "n_initial_candidates": num_candidates,
-            "n_jobs": n_jobs,
-            "constraints": active_constraints,
-        },
+        "configuration": cfg,
         "software": collect_software_metadata(),
-        "dataset": build_dataset_manifest(df, val_report, cfg["dataset"], dataset_path=dataset_file),
-        "energy_carbon": energy_metadata,
+        "dataset": dataset_manifest,
+        "split_manifest": split_manifest,
+        "evidence": evidence,
+        "resource_boundary": resource_boundary,
+        "energy_carbon": energy_accounting,
         "search_status": search_result.status,
         "artifacts": {k: str(v) for k, v in paths.items()},
     }
@@ -562,8 +628,9 @@ def run_multifidelity_experiment(
         "runtime": round(search_result.budget_consumed["wall_clock_seconds"], 3),
         "cpu_usage": round(selected_cand.cost_measurements.get("mean_cpu_percent", 0.0), 2),
         "memory_usage": round(selected_cand.cost_measurements.get("peak_memory_mb", 0.0), 2),
-        "energy_proxy_joules": selected_cand.energy_proxy_joules,
-        "carbon_proxy_grams": selected_cand.carbon_proxy_grams,
+        "energy_proxy_joules": energy_accounting["total_joules"],
+        "carbon_proxy_grams": energy_accounting["total_carbon_grams"],
+        "energy_proxy_per_candidate_joules": energy_accounting["per_candidate_joules"],
         "number_of_trials": len(search_result.evaluations),
     }
 
