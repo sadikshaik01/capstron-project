@@ -73,6 +73,7 @@ def init_db(db_path: str | Path = DEFAULT_DB_PATH) -> None:
         experiment_id TEXT NOT NULL,
         candidate_id TEXT NOT NULL,
         estimator_name TEXT NOT NULL,
+        hyperparameters TEXT DEFAULT '{}',
         rung INTEGER DEFAULT 0,
         fidelity REAL DEFAULT 1.0,
         quality_score REAL,
@@ -80,6 +81,8 @@ def init_db(db_path: str | Path = DEFAULT_DB_PATH) -> None:
         cpu_percent REAL,
         memory_mb REAL,
         energy_proxy_joules REAL,
+        carbon_proxy_grams REAL,
+        status TEXT DEFAULT 'EVALUATED',
         eliminated INTEGER DEFAULT 0,
         promoted INTEGER DEFAULT 0,
         is_selected INTEGER DEFAULT 0,
@@ -87,6 +90,17 @@ def init_db(db_path: str | Path = DEFAULT_DB_PATH) -> None:
         FOREIGN KEY (experiment_id) REFERENCES experiments(experiment_id)
     )
     """)
+
+    # Backward-compatible schema migrations for existing SQLite databases
+    cursor.execute("PRAGMA table_info(candidates)")
+    existing_cols = {row[1] for row in cursor.fetchall()}
+    for col_name, col_def in (
+        ("hyperparameters", "TEXT DEFAULT '{}'"),
+        ("carbon_proxy_grams", "REAL"),
+        ("status", "TEXT DEFAULT 'EVALUATED'"),
+    ):
+        if col_name not in existing_cols:
+            cursor.execute(f"ALTER TABLE candidates ADD COLUMN {col_name} {col_def}")
 
     # 3. Prediction audit logs table
     cursor.execute("""
@@ -304,11 +318,78 @@ def get_overview_statistics(db_path: str | Path = DEFAULT_DB_PATH) -> dict[str, 
     }
 
 
+def record_candidates(
+    experiment_id: str,
+    candidate_rows: Sequence[Mapping[str, Any]],
+    db_path: str | Path = DEFAULT_DB_PATH,
+) -> int:
+    """Replace and store candidate-level evaluation records for an experiment."""
+    conn = get_db_connection(db_path)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM candidates WHERE experiment_id = ?", (experiment_id,))
+
+    inserted = 0
+    for row in candidate_rows:
+        hp = row.get("hyperparameters")
+        hp_str = json.dumps(hp) if isinstance(hp, (dict, list)) else (str(hp) if hp is not None else "{}")
+        status = str(row.get("status", "EVALUATED"))
+        cursor.execute(
+            """
+            INSERT INTO candidates (
+                experiment_id, candidate_id, estimator_name, hyperparameters,
+                rung, fidelity, quality_score, runtime_seconds, cpu_percent,
+                memory_mb, energy_proxy_joules, carbon_proxy_grams, status,
+                eliminated, promoted, is_selected, rejection_reason
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                experiment_id,
+                str(row.get("candidate_id", "")),
+                str(row.get("estimator_name", "unknown")),
+                hp_str,
+                int(row.get("rung", 0)),
+                float(row.get("fidelity", 1.0)),
+                float(row["quality_score"]) if row.get("quality_score") is not None else None,
+                float(row["runtime_seconds"]) if row.get("runtime_seconds") is not None else None,
+                float(row["cpu_percent"]) if row.get("cpu_percent") is not None else None,
+                float(row["memory_mb"]) if row.get("memory_mb") is not None else None,
+                float(row["energy_proxy_joules"]) if row.get("energy_proxy_joules") is not None else None,
+                float(row["carbon_proxy_grams"]) if row.get("carbon_proxy_grams") is not None else None,
+                status,
+                int(bool(row.get("eliminated", status == "STOPPED_EARLY"))),
+                int(bool(row.get("promoted", status in {"PROMOTED", "COMPLETED"}))),
+                int(bool(row.get("is_selected", False))),
+                row.get("rejection_reason"),
+            ),
+        )
+        inserted += 1
+
+    conn.commit()
+    conn.close()
+    return inserted
+
+
+def get_candidates_for_experiment(
+    experiment_id: str,
+    db_path: str | Path = DEFAULT_DB_PATH,
+) -> list[dict[str, Any]]:
+    """Retrieve candidate evaluation rows for an experiment ordered by rung and score."""
+    conn = get_db_connection(db_path)
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT * FROM candidates WHERE experiment_id = ? ORDER BY rung ASC, quality_score DESC",
+        (experiment_id,),
+    )
+    rows = [dict(r) for r in cursor.fetchall()]
+    conn.close()
+    return rows
+
+
 def sync_experiments_from_disk(
     summary_path: str | Path = "results/experiments_summary.json",
     db_path: str | Path = DEFAULT_DB_PATH,
 ) -> int:
-    """Populate SQLite database from existing JSON summaries on disk."""
+    """Populate SQLite database from existing JSON summaries and candidate logs on disk."""
     init_db(db_path)
     path = Path(summary_path)
     if not path.exists():
@@ -321,9 +402,65 @@ def sync_experiments_from_disk(
         logger.error("Failed to read %s: %s", path, exc)
         return 0
 
+    results_root = path.parent
     count = 0
     for rec in records:
         record_experiment(rec, db_path=db_path)
+        exp_id = rec.get("experiment_id")
+        if exp_id:
+            metrics_path = results_root / "metrics" / f"{exp_id}.json"
+            sh_path = results_root / "logs" / exp_id / "search_history.json"
+            if sh_path.exists():
+                try:
+                    sh_rows = json.loads(sh_path.read_text(encoding="utf-8"))
+                    metrics_data = json.loads(metrics_path.read_text(encoding="utf-8")) if metrics_path.exists() else {}
+                    pareto_all = {
+                        c.get("candidate_id"): c
+                        for c in metrics_data.get("pareto_summary", {}).get("all_candidates", [])
+                        if isinstance(c, dict)
+                    }
+                    selected_id = metrics_data.get("pareto_summary", {}).get("selected_candidate_id")
+                    audit_map = metrics_data.get("pareto_summary", {}).get("feasibility_audit", {})
+                    fidelities_seen: list[float] = []
+                    cand_rows: list[dict[str, Any]] = []
+                    prev_elapsed = 0.0
+                    for item in sh_rows:
+                        cid = str(item.get("candidate_id", f"trial_{item.get('trial', 0)}"))
+                        fid_val = float(item.get("fidelity", {}).get("training_fraction", 1.0)) if isinstance(item.get("fidelity"), dict) else 1.0
+                        if fid_val not in fidelities_seen:
+                            fidelities_seen.append(fid_val)
+                        rung_idx = fidelities_seen.index(fid_val) + 1
+                        elapsed_cum = float(item.get("elapsed_seconds", 0.0))
+                        trial_dt = max(0.0, elapsed_cum - prev_elapsed)
+                        prev_elapsed = elapsed_cum
+                        p_info = pareto_all.get(cid, {})
+                        est_name = p_info.get("estimator_name") or (cid.split("_")[-1] if "_" in cid else rec.get("model", "unknown"))
+                        status = str(item.get("status", "EVALUATED"))
+                        rej = (audit_map.get(cid, {}) or {}).get("rejection_reason")
+                        if status == "STOPPED_EARLY" and not rej:
+                            rej = f"Stopped early at fidelity {fid_val}"
+                        cand_rows.append(
+                            {
+                                "candidate_id": cid,
+                                "estimator_name": est_name,
+                                "hyperparameters": p_info.get("hyperparameters", {}),
+                                "rung": rung_idx,
+                                "fidelity": fid_val,
+                                "quality_score": item.get("validation_score"),
+                                "runtime_seconds": round(trial_dt, 4),
+                                "cpu_percent": p_info.get("cost_measurements", {}).get("mean_cpu_percent"),
+                                "memory_mb": p_info.get("cost_measurements", {}).get("peak_memory_mb"),
+                                "energy_proxy_joules": p_info.get("energy_proxy_joules"),
+                                "carbon_proxy_grams": p_info.get("carbon_proxy_grams"),
+                                "status": status,
+                                "is_selected": (cid == selected_id and abs(fid_val - 1.0) < 1e-6),
+                                "rejection_reason": rej,
+                            }
+                        )
+                    if cand_rows:
+                        record_candidates(exp_id, cand_rows, db_path=db_path)
+                except Exception as exc:
+                    logger.debug("Skipping candidate sync for %s: %s", exp_id, exc)
         count += 1
 
     return count

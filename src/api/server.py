@@ -35,6 +35,7 @@ from src.data.splitter import split_dataset
 from src.data.preprocessing import fit_transform_splits
 from src.db.database import (
     get_all_experiments,
+    get_candidates_for_experiment,
     get_experiment_by_id,
     get_overview_statistics,
     init_db,
@@ -54,25 +55,92 @@ ACTIVE_EXPERIMENT: dict[str, Any] = {
     "task_type": None,
     "budget": 60.0,
     "elapsed_seconds": 0.0,
+    "remaining_budget_seconds": 60.0,
     "status": "IDLE",
+    "current_candidate": None,
     "candidates_evaluated": 0,
+    "completed_candidates": 0,
+    "current_rung": 0,
     "completed_rungs": 0,
+    "early_stopped_candidates": 0,
     "current_best_score": None,
     "log_messages": [],
 }
 
 
-def _run_experiment_thread(task_type: str, budget: float, seed: int, candidates: int) -> None:
+def _latest_metrics_file(prefix: str) -> Optional[Path]:
+    """Return the newest metrics JSON (excluding *_manifest.json) for a prefix."""
+    metrics_dir = Path("results/metrics")
+    if not metrics_dir.exists():
+        return None
+    files = [
+        p for p in metrics_dir.glob(f"{prefix}*.json")
+        if not p.name.endswith("_manifest.json")
+    ]
+    if not files:
+        return None
+    files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return files[0]
+
+
+def _load_json_safe(path: Optional[Path]) -> dict[str, Any]:
+    if path is None or not path.exists():
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _run_experiment_thread(
+    task_type: str,
+    budget: float,
+    seed: int,
+    candidates: int,
+    strategy: str = "knee_point",
+    cost_metric: str = "carbon_proxy_grams",
+) -> None:
     """Execute an experiment in a background worker thread."""
     global ACTIVE_EXPERIMENT
-    ACTIVE_EXPERIMENT["is_running"] = True
-    ACTIVE_EXPERIMENT["task_type"] = task_type
-    ACTIVE_EXPERIMENT["budget"] = budget
-    ACTIVE_EXPERIMENT["status"] = "RUNNING"
-    ACTIVE_EXPERIMENT["elapsed_seconds"] = 0.0
-    ACTIVE_EXPERIMENT["log_messages"] = [f"Starting {task_type} experiment with {budget}s budget, seed={seed}..."]
+    ACTIVE_EXPERIMENT.update({
+        "is_running": True,
+        "experiment_id": None,
+        "task_type": task_type,
+        "budget": budget,
+        "elapsed_seconds": 0.0,
+        "remaining_budget_seconds": budget,
+        "status": "RUNNING",
+        "current_candidate": None,
+        "candidates_evaluated": 0,
+        "completed_candidates": 0,
+        "current_rung": 0,
+        "completed_rungs": 0,
+        "early_stopped_candidates": 0,
+        "current_best_score": None,
+        "log_messages": [f"Starting {task_type} experiment (budget={budget}s, seed={seed}, strategy={strategy}, cost={cost_metric})..."],
+    })
 
     start_time = time.time()
+
+    def _on_progress(prog: Mapping[str, Any]) -> None:
+        ACTIVE_EXPERIMENT["current_candidate"] = prog.get("current_candidate")
+        ACTIVE_EXPERIMENT["candidates_evaluated"] = prog.get("completed_candidates", 0)
+        ACTIVE_EXPERIMENT["completed_candidates"] = prog.get("completed_candidates", 0)
+        ACTIVE_EXPERIMENT["current_rung"] = prog.get("current_rung", 0)
+        ACTIVE_EXPERIMENT["completed_rungs"] = prog.get("completed_rungs", 0)
+        ACTIVE_EXPERIMENT["current_best_score"] = prog.get("current_best_score")
+        ACTIVE_EXPERIMENT["elapsed_seconds"] = prog.get("elapsed_seconds", round(time.time() - start_time, 2))
+        ACTIVE_EXPERIMENT["remaining_budget_seconds"] = prog.get("remaining_budget_seconds", 0.0)
+        ACTIVE_EXPERIMENT["early_stopped_candidates"] = prog.get("early_stopped_candidates", 0)
+        cand = prog.get("current_candidate")
+        if cand:
+            ACTIVE_EXPERIMENT["log_messages"].append(
+                f"[Rung {prog.get('current_rung')}] Evaluated {cand} | best_val_auc={prog.get('current_best_score')} | elapsed={prog.get('elapsed_seconds')}s"
+            )
+            ACTIVE_EXPERIMENT["log_messages"] = ACTIVE_EXPERIMENT["log_messages"][-40:]
+
     try:
         if task_type == "multifidelity":
             from src.experiments.multifidelity_experiment import run_multifidelity_experiment
@@ -81,10 +149,16 @@ def _run_experiment_thread(task_type: str, budget: float, seed: int, candidates:
                 budget_seconds=budget,
                 seed=seed,
                 n_initial_candidates=candidates,
+                selection_strategy=strategy,
+                cost_metric=cost_metric,
+                progress_callback=_on_progress,
                 verbose=0,
             )
             ACTIVE_EXPERIMENT["experiment_id"] = res.get("experiment_id")
-            ACTIVE_EXPERIMENT["current_best_score"] = res.get("selected_candidate", {}).get("quality_scores", {}).get("roc_auc")
+            ACTIVE_EXPERIMENT["current_best_score"] = (
+                res.get("metrics", {}).get("selected_candidate", {}).get("quality_scores", {}).get("roc_auc")
+                or res.get("summary", {}).get("test_roc_auc")
+            )
             ACTIVE_EXPERIMENT["status"] = "COMPLETED"
             ACTIVE_EXPERIMENT["log_messages"].append(f"Multi-fidelity run completed successfully. ID: {res.get('experiment_id')}")
         else:
@@ -96,7 +170,9 @@ def _run_experiment_thread(task_type: str, budget: float, seed: int, candidates:
                 verbose=0,
             )
             ACTIVE_EXPERIMENT["experiment_id"] = res.get("experiment_id")
-            ACTIVE_EXPERIMENT["current_best_score"] = res.get("test_metrics", {}).get("roc_auc")
+            ACTIVE_EXPERIMENT["current_best_score"] = res.get("summary", {}).get("test_roc_auc")
+            ACTIVE_EXPERIMENT["candidates_evaluated"] = res.get("summary", {}).get("number_of_trials", 0)
+            ACTIVE_EXPERIMENT["completed_candidates"] = ACTIVE_EXPERIMENT["candidates_evaluated"]
             ACTIVE_EXPERIMENT["status"] = "COMPLETED"
             ACTIVE_EXPERIMENT["log_messages"].append(f"Baseline run completed successfully. ID: {res.get('experiment_id')}")
 
@@ -106,7 +182,9 @@ def _run_experiment_thread(task_type: str, budget: float, seed: int, candidates:
         ACTIVE_EXPERIMENT["log_messages"].append(f"Execution failed: {str(exc)}")
         logger.error("Background experiment execution error: %s", exc)
     finally:
-        ACTIVE_EXPERIMENT["elapsed_seconds"] = round(time.time() - start_time, 2)
+        elapsed = round(time.time() - start_time, 2)
+        ACTIVE_EXPERIMENT["elapsed_seconds"] = elapsed
+        ACTIVE_EXPERIMENT["remaining_budget_seconds"] = round(max(0.0, budget - elapsed), 2)
         ACTIVE_EXPERIMENT["is_running"] = False
 
 
@@ -146,6 +224,20 @@ def dispatch_api_request(
 
             if path == "/api/overview":
                 stats = get_overview_statistics()
+                o3_file = _latest_metrics_file("o3_multifidelity_")
+                o2_file = _latest_metrics_file("o2_flaml_")
+                o3_m = _load_json_safe(o3_file)
+                o2_m = _load_json_safe(o2_file)
+                o3_rt = o3_m.get("budget_consumed", {}).get("wall_clock_seconds")
+                o2_rt = o2_m.get("telemetry", {}).get("wall_clock_seconds")
+                stats["latest_o3_id"] = o3_m.get("experiment_id")
+                stats["latest_o2_id"] = o2_m.get("experiment_id")
+                stats["latest_o3_runtime"] = o3_rt
+                stats["latest_o2_runtime"] = o2_rt
+                stats["speedup_factor"] = round(o2_rt / o3_rt, 2) if (o3_rt and o2_rt and o3_rt > 0) else None
+                stats["latest_o3_energy_proxy_joules"] = o3_m.get("selected_candidate", {}).get("energy_proxy_joules")
+                stats["latest_o3_carbon_proxy_grams"] = o3_m.get("selected_candidate", {}).get("carbon_proxy_grams")
+                stats["energy_is_measured"] = False
                 return 200, response_headers, json.dumps(stats).encode("utf-8")
 
             if path == "/api/dataset/info":
@@ -211,60 +303,179 @@ def dispatch_api_request(
                 return 200, response_headers, json.dumps({"count": len(models), "comparison_table": models}).encode("utf-8")
 
             if path == "/api/pareto":
-                latest_o3 = Path("results/metrics/o3_multifidelity_20261110T140247Z_0a6a38e4.json")
-                if not latest_o3.exists():
-                    candidates = list(Path("results/metrics").glob("o3_multifidelity_*.json"))
-                    if candidates:
-                        latest_o3 = candidates[-1]
-
+                latest_o3 = _latest_metrics_file("o3_multifidelity_")
+                content = _load_json_safe(latest_o3)
+                pareto_summary = content.get("pareto_summary", {})
+                all_cands = pareto_summary.get("all_candidates", [])
+                frontier_ids = set(pareto_summary.get("frontier_candidates", []))
+                frontier_cands = [c for c in all_cands if c.get("candidate_id") in frontier_ids]
+                selected_id = pareto_summary.get("selected_candidate_id")
+                rationale = pareto_summary.get("selection_rationale") or content.get("explainability", {}).get("selection_rationale")
                 pareto_data = {
-                    "experiment_id": latest_o3.stem if latest_o3.exists() else "none",
-                    "selection_strategy": "knee_point",
-                    "selection_rationale": "Selected candidate closest to utopian point on feasible Pareto frontier.",
-                    "pareto_frontier": [],
-                    "all_candidates": [],
+                    "experiment_id": content.get("experiment_id") or (latest_o3.stem if latest_o3 else None),
+                    "selection_strategy": content.get("selection_strategy", "knee_point"),
+                    "cost_metric": pareto_summary.get("cost_metric") or content.get("active_cost_metric", "wall_clock_seconds"),
+                    "carbon_normalised_status": content.get("carbon_normalised_status", "not_recorded"),
+                    "selection_rationale": rationale or "No O3 Pareto evaluation available.",
+                    "selected_candidate_id": selected_id,
+                    "pareto_frontier": frontier_cands,
+                    "all_candidates": all_cands,
+                    "feasibility_audit": pareto_summary.get("feasibility_audit", {}),
                 }
-                if latest_o3.exists():
-                    try:
-                        with open(latest_o3, "r", encoding="utf-8") as f:
-                            content = json.load(f)
-                            pareto_res = content.get("pareto_selection", {})
-                            pareto_data["pareto_frontier"] = pareto_res.get("pareto_frontier", [])
-                            pareto_data["selection_rationale"] = pareto_res.get("selection_rationale", pareto_data["selection_rationale"])
-                    except Exception as exc:
-                        logger.error("Failed loading pareto: %s", exc)
                 return 200, response_headers, json.dumps(pareto_data).encode("utf-8")
 
             if path == "/api/explainability":
+                latest_o3 = _latest_metrics_file("o3_multifidelity_")
+                content = _load_json_safe(latest_o3)
+                exp_block = content.get("explainability", {})
+                feat_imp = exp_block.get("feature_importance", {})
+                thresh = exp_block.get("decision_threshold_analysis", {})
                 data = {
-                    "global_permutation_importance": [
-                        {"feature": "pdays", "importance_mean": 0.0824, "importance_std": 0.0031},
-                        {"feature": "poutcome_success", "importance_mean": 0.0612, "importance_std": 0.0028},
-                        {"feature": "age", "importance_mean": 0.0415, "importance_std": 0.0021},
-                        {"feature": "balance", "importance_mean": 0.0387, "importance_std": 0.0019},
-                        {"feature": "housing_yes", "importance_mean": 0.0321, "importance_std": 0.0015},
-                    ],
-                    "decision_threshold_analysis": {
-                        "default_threshold": 0.50,
-                        "default_precision": 0.6495,
-                        "default_recall": 0.2382,
-                        "optimal_validation_threshold": 0.2591,
-                        "optimal_precision": 0.4791,
-                        "optimal_recall": 0.4745,
-                        "recall_gain_percent": "+99.2%",
-                    },
+                    "experiment_id": content.get("experiment_id"),
+                    "available": bool(exp_block),
+                    "global_permutation_importance": feat_imp.get("top_features", []),
+                    "decision_threshold_analysis": thresh,
+                    "condition_slices": content.get("condition_slices", {}),
+                    "local_prediction_explanation": exp_block.get("local_prediction_explanation", {}),
+                    "selection_rationale": exp_block.get("selection_rationale"),
                 }
                 return 200, response_headers, json.dumps(data).encode("utf-8")
 
             if path == "/api/telemetry":
+                latest_o3 = _latest_metrics_file("o3_multifidelity_")
+                latest_o2 = _latest_metrics_file("o2_flaml_")
+                o3_m = _load_json_safe(latest_o3)
+                o2_m = _load_json_safe(latest_o2)
+                o3_manifest = _load_json_safe(
+                    Path(f"results/metrics/{latest_o3.stem}_manifest.json") if latest_o3 else None
+                )
+                ec = o3_manifest.get("energy_carbon", {})
+                assumptions = ec.get("assumptions", {})
+                sel = o3_m.get("selected_candidate", {})
                 data = {
-                    "host_environment": "Windows 11 (AMD64)",
-                    "idle_power_watts": 15.0,
-                    "max_tdp_watts": 65.0,
-                    "grid_carbon_intensity_factor": 475.0,
-                    "relative_energy_reduction": "75.7% lower energy consumption",
+                    "o3_experiment_id": o3_m.get("experiment_id"),
+                    "o2_experiment_id": o2_m.get("experiment_id"),
+                    "host_environment": o3_manifest.get("software", {}).get("platform", "Windows"),
+                    "is_measured": bool(ec.get("is_measured", False)),
+                    "method": ec.get("method", "tdp_cpu_proxy_model"),
+                    "status": ec.get("status", "proxy_estimated"),
+                    "carbon_status": ec.get("carbon_status", "unavailable"),
+                    "idle_power_watts": assumptions.get("idle_power_watts", 15.0),
+                    "max_tdp_watts": assumptions.get("max_tdp_watts", 65.0),
+                    "logical_cpu_count": assumptions.get("logical_cpu_count"),
+                    "grid_carbon_intensity_g_per_kwh": assumptions.get("grid_carbon_intensity_g_per_kwh"),
+                    "carbon_intensity_source": assumptions.get("carbon_intensity_source"),
+                    "o3_energy_proxy_joules": sel.get("energy_proxy_joules"),
+                    "o3_carbon_proxy_grams": sel.get("carbon_proxy_grams"),
+                    "o3_runtime_seconds": o3_m.get("budget_consumed", {}).get("wall_clock_seconds"),
+                    "o2_runtime_seconds": o2_m.get("telemetry", {}).get("wall_clock_seconds"),
+                    "o2_energy_status": o2_m.get("telemetry", {}).get("energy", {}).get("status", "hardware_unsupported"),
+                    "o2_energy_joules": o2_m.get("telemetry", {}).get("energy", {}).get("energy_joules"),
+                    "limitations": ec.get("limitations", []),
                 }
                 return 200, response_headers, json.dumps(data).encode("utf-8")
+
+            if path == "/api/multifidelity":
+                latest_o3 = _latest_metrics_file("o3_multifidelity_")
+                o3_m = _load_json_safe(latest_o3)
+                exp_id = o3_m.get("experiment_id") or (latest_o3.stem if latest_o3 else None)
+                sh_path = Path(f"results/logs/{exp_id}/search_history.json") if exp_id else None
+                sh_rows: list[dict[str, Any]] = []
+                if sh_path and sh_path.exists():
+                    try:
+                        sh_rows = json.loads(sh_path.read_text(encoding="utf-8"))
+                    except Exception:
+                        sh_rows = []
+                rungs_map: dict[float, dict[str, Any]] = {}
+                for row in sh_rows:
+                    fid = float(row.get("fidelity", {}).get("training_fraction", 1.0)) if isinstance(row.get("fidelity"), dict) else 1.0
+                    entry = rungs_map.setdefault(fid, {"fidelity": fid, "evaluated": 0, "promoted": 0, "stopped_early": 0, "completed": 0, "best_val_score": None})
+                    entry["evaluated"] += 1
+                    st = row.get("status", "")
+                    if st == "PROMOTED":
+                        entry["promoted"] += 1
+                    elif st == "STOPPED_EARLY":
+                        entry["stopped_early"] += 1
+                    elif st == "COMPLETED":
+                        entry["completed"] += 1
+                    sc = row.get("validation_score")
+                    if sc is not None and (entry["best_val_score"] is None or sc > entry["best_val_score"]):
+                        entry["best_val_score"] = round(float(sc), 5)
+                rungs = [rungs_map[k] for k in sorted(rungs_map.keys())]
+                db_cands = get_candidates_for_experiment(exp_id) if exp_id else []
+                return 200, response_headers, json.dumps({
+                    "experiment_id": exp_id,
+                    "budget_consumed": o3_m.get("budget_consumed", {}),
+                    "rungs": rungs,
+                    "total_evaluations": len(sh_rows),
+                    "candidates": db_cands,
+                }).encode("utf-8")
+
+            if path == "/api/results/latest":
+                latest_o3 = _latest_metrics_file("o3_multifidelity_")
+                latest_o2 = _latest_metrics_file("o2_flaml_")
+                o3_m = _load_json_safe(latest_o3)
+                o2_m = _load_json_safe(latest_o2)
+                o3_manifest = _load_json_safe(Path(f"results/metrics/{latest_o3.stem}_manifest.json") if latest_o3 else None)
+                acc_report = _load_json_safe(Path("results/acceptance/acceptance_report.json"))
+                return 200, response_headers, json.dumps({
+                    "o3_metrics": o3_m,
+                    "o3_manifest": o3_manifest,
+                    "o2_metrics": o2_m,
+                    "acceptance": acc_report,
+                }).encode("utf-8")
+
+            if path == "/api/charts/diagnostics":
+                from sklearn.metrics import f1_score, precision_score, recall_score, roc_curve
+
+                latest_o3 = _latest_metrics_file("o3_multifidelity_")
+                latest_o2 = _latest_metrics_file("o2_flaml_")
+                o3_m = _load_json_safe(latest_o3)
+                o2_m = _load_json_safe(latest_o2)
+                exp_id = o3_m.get("experiment_id") or (latest_o3.stem if latest_o3 else None)
+                pred_path = Path(f"results/predictions/{exp_id}_test_predictions.csv") if exp_id else None
+
+                roc_points: list[dict[str, float]] = []
+                threshold_sweep: list[dict[str, float]] = []
+                if pred_path and pred_path.exists():
+                    try:
+                        pred_df = pd.read_csv(pred_path)
+                        y_true_bin = (pred_df["true_label"].astype(str) == "yes").astype(int).to_numpy()
+                        y_prob = pred_df["probability_yes"].astype(float).to_numpy()
+                        fpr, tpr, _ = roc_curve(y_true_bin, y_prob)
+                        step = max(1, len(fpr) // 45)
+                        idxs = list(range(0, len(fpr), step))
+                        if idxs[-1] != len(fpr) - 1:
+                            idxs.append(len(fpr) - 1)
+                        roc_points = [{"fpr": round(float(fpr[i]), 4), "tpr": round(float(tpr[i]), 4)} for i in idxs]
+                        for th in np.linspace(0.05, 0.90, 18):
+                            preds_th = (y_prob >= th).astype(int)
+                            threshold_sweep.append({
+                                "threshold": round(float(th), 3),
+                                "precision": round(float(precision_score(y_true_bin, preds_th, zero_division=0)), 4),
+                                "recall": round(float(recall_score(y_true_bin, preds_th, zero_division=0)), 4),
+                                "f1": round(float(f1_score(y_true_bin, preds_th, zero_division=0)), 4),
+                            })
+                    except Exception as exc:
+                        logger.warning("Failed computing diagnostics from %s: %s", pred_path, exc)
+
+                return 200, response_headers, json.dumps({
+                    "experiment_id": exp_id,
+                    "roc_curve": roc_points,
+                    "roc_auc": o3_m.get("test_metrics_default_threshold", {}).get("roc_auc"),
+                    "threshold_sweep": threshold_sweep,
+                    "optimal_threshold": o3_m.get("explainability", {}).get("decision_threshold_analysis", {}).get("optimal_threshold"),
+                    "confusion_matrix_default": o3_m.get("test_metrics_default_threshold", {}).get("confusion_matrix"),
+                    "confusion_matrix_optimal": o3_m.get("test_metrics_optimal_threshold", {}).get("confusion_matrix"),
+                    "calibration": o3_m.get("calibration", {}),
+                    "candidates": o3_m.get("pareto_summary", {}).get("all_candidates", []),
+                    "selected_candidate_id": o3_m.get("pareto_summary", {}).get("selected_candidate_id"),
+                    "o2_reference": {
+                        "experiment_id": o2_m.get("experiment_id"),
+                        "runtime_seconds": o2_m.get("telemetry", {}).get("wall_clock_seconds"),
+                        "test_roc_auc": o2_m.get("test_metrics", {}).get("roc_auc"),
+                    },
+                }).encode("utf-8")
 
             if path == "/api/acceptance":
                 report_path = Path("results/acceptance/acceptance_report.json")
@@ -306,28 +517,55 @@ def dispatch_api_request(
             payload = json.loads(body_bytes.decode("utf-8")) if body_bytes else {}
 
             if path == "/api/predict":
+                from scripts.predict_customer import validate_customer
+
                 start_time = time.time()
-                model_files = list(Path("results/models").glob("o3_multifidelity_*.joblib"))
+                validation_errors = validate_customer(payload)
+                if validation_errors:
+                    return 400, response_headers, json.dumps({
+                        "error": "Customer input validation failed.",
+                        "validation_errors": validation_errors,
+                    }).encode("utf-8")
+
+                model_files = sorted(
+                    Path("results/models").glob("o3_multifidelity_*.joblib"),
+                    key=lambda p: p.stat().st_mtime,
+                    reverse=True,
+                )
                 if not model_files:
-                    model_files = list(Path("results/models").glob("*.joblib"))
+                    model_files = sorted(
+                        Path("results/models").glob("*.joblib"),
+                        key=lambda p: p.stat().st_mtime,
+                        reverse=True,
+                    )
                 if not model_files:
                     return 404, response_headers, json.dumps({"error": "No trained model found"}).encode("utf-8")
 
                 bundle_path = model_files[0]
                 bundle = joblib.load(bundle_path)
-                estimator = bundle.get("model") or bundle.get("estimator")
+                estimator = bundle.get("model") or bundle.get("estimator") or bundle.get("automl_estimator")
                 preprocessor = bundle.get("preprocessor")
-                optimal_th = float(bundle.get("optimal_threshold", bundle.get("threshold", 0.2591)))
+                if estimator is None or preprocessor is None:
+                    return 500, response_headers, json.dumps({"error": f"Model bundle {bundle_path.name} is incomplete"}).encode("utf-8")
+
+                optimal_th = float(
+                    bundle.get("optimal_decision_threshold")
+                    or bundle.get("optimal_threshold")
+                    or bundle.get("threshold")
+                    or 0.50
+                )
 
                 df_row = pd.DataFrame([payload])
                 X_trans = preprocessor.transform(df_row)
-                proba = float(estimator.predict_proba(X_trans)[0, 1])
+                classes = list(bundle.get("classes") or getattr(estimator, "classes_", ["no", "yes"]))
+                pos_idx = classes.index("yes") if "yes" in classes else min(1, len(classes) - 1)
+                proba = float(estimator.predict_proba(X_trans)[0, pos_idx])
 
                 decision_default = "yes" if proba >= 0.50 else "no"
                 decision_optimal = "yes" if proba >= optimal_th else "no"
                 latency_ms = round((time.time() - start_time) * 1000.0, 2)
 
-                feature_names = preprocessor.get_feature_names_out()
+                feature_names = bundle.get("feature_names_out") or preprocessor.get_feature_names_out()
                 explanation = compute_local_feature_ablation(
                     estimator, X_trans, feature_names, row_index=0, positive_label="yes", top_n=5
                 )
@@ -355,24 +593,34 @@ def dispatch_api_request(
                 return 200, response_headers, json.dumps(res).encode("utf-8")
 
             if path == "/api/experiments/run":
+                if ACTIVE_EXPERIMENT.get("is_running"):
+                    return 409, response_headers, json.dumps({"error": "An experiment is already running."}).encode("utf-8")
+
                 task_type = str(payload.get("task_type", "multifidelity")).lower()
                 budget = float(payload.get("budget", 60.0))
                 seed = int(payload.get("seed", 42))
                 candidates = int(payload.get("candidates", 12))
+                strategy = str(payload.get("strategy", "knee_point"))
+                cost_metric = str(payload.get("cost_metric", "carbon_proxy_grams"))
+
+                if budget <= 0 or candidates < 1:
+                    return 400, response_headers, json.dumps({"error": "budget must be > 0 and candidates >= 1"}).encode("utf-8")
 
                 thread = threading.Thread(
                     target=_run_experiment_thread,
-                    args=(task_type, budget, seed, candidates),
+                    args=(task_type, budget, seed, candidates, strategy, cost_metric),
                     daemon=True,
                 )
                 thread.start()
 
                 res = {
                     "status": "QUEUED",
-                    "message": f"Launched {task_type} experiment with {budget}s budget in background.",
+                    "message": f"Launched {task_type} experiment (budget={budget}s, strategy={strategy}, cost={cost_metric}).",
                     "task_type": task_type,
                     "budget": budget,
                     "seed": seed,
+                    "strategy": strategy,
+                    "cost_metric": cost_metric,
                 }
                 return 200, response_headers, json.dumps(res).encode("utf-8")
 

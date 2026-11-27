@@ -13,7 +13,7 @@ from __future__ import annotations
 import logging
 import math
 import time
-from typing import Any, Mapping, Optional, Sequence
+from typing import Any, Callable, Mapping, Optional, Sequence
 
 import numpy as np
 import pandas as pd
@@ -56,6 +56,8 @@ class SuccessiveHalvingController:
         random_state: int = 42,
         n_jobs: int = 1,
         early_stopping: bool = True,
+        min_finalists: int = 1,
+        progress_callback: Optional[Callable[[Mapping[str, Any]], None]] = None,
     ) -> None:
         if not 0.0 < min_fidelity <= max_fidelity <= 1.0:
             raise ValueError("Fidelities must satisfy 0 < min_fidelity <= max_fidelity <= 1.0")
@@ -63,6 +65,8 @@ class SuccessiveHalvingController:
             raise ValueError("growth_factor must be strictly greater than 1.0")
         if n_initial_candidates < 1:
             raise ValueError("n_initial_candidates must be >= 1")
+        if min_finalists < 1:
+            raise ValueError("min_finalists must be >= 1")
 
         self.X_train = X_train
         self.y_train = y_train
@@ -78,6 +82,8 @@ class SuccessiveHalvingController:
         self.random_state = random_state
         self.n_jobs = n_jobs
         self.early_stopping = early_stopping
+        self.min_finalists = int(min_finalists)
+        self.progress_callback = progress_callback
         if not isinstance(n_jobs, int) or n_jobs == 0:
             raise ValueError("n_jobs must be a non-zero integer.")
 
@@ -240,6 +246,8 @@ class SuccessiveHalvingController:
         self.evaluation_history.clear()
         best_candidate_id: Optional[str] = None
         best_score = -float("inf")
+        early_stopped_count = 0
+        completed_full_fidelity = 0
 
         logger.info(
             "Starting Successive Halving: %d candidates across rungs %s with budget %.1fs",
@@ -281,6 +289,25 @@ class SuccessiveHalvingController:
                     best_score = eval_record.validation_score
                     best_candidate_id = cand.candidate_id
 
+                if self.progress_callback is not None:
+                    elapsed_cb = time.perf_counter() - start_wall
+                    try:
+                        self.progress_callback(
+                            {
+                                "current_candidate": cand.candidate_id,
+                                "completed_candidates": len(self.evaluation_history),
+                                "current_rung": rung_idx + 1,
+                                "completed_rungs": rung_idx,
+                                "current_best_score": None if best_score == -float("inf") else round(float(best_score), 5),
+                                "elapsed_seconds": round(elapsed_cb, 2),
+                                "remaining_budget_seconds": round(max(0.0, time_limit - elapsed_cb), 2),
+                                "early_stopped_candidates": early_stopped_count,
+                                "fidelity": fidelity,
+                            }
+                        )
+                    except Exception:
+                        pass
+
             if not rung_evaluations:
                 break
 
@@ -305,20 +332,41 @@ class SuccessiveHalvingController:
                 stopped_items: list[tuple[CandidateConfig, CandidateEvaluation]] = []
                 for _, ev in promoted_items:
                     ev.resource_measurements["status"] = "COMPLETED"
+                    completed_full_fidelity += 1
                 active_candidates = []
             else:
-                n_promoted = (
-                    max(1, int(math.floor(len(valid_evals) / self.growth_factor)))
-                    if self.early_stopping
-                    else len(valid_evals)
-                )
+                if self.early_stopping:
+                    halved = max(1, int(math.floor(len(valid_evals) / self.growth_factor)))
+                    n_promoted = max(halved, min(self.min_finalists, len(valid_evals)))
+                else:
+                    n_promoted = len(valid_evals)
                 promoted_items = valid_evals[:n_promoted]
                 stopped_items = valid_evals[n_promoted:]
                 for _, ev in promoted_items:
                     ev.resource_measurements["status"] = "PROMOTED"
                 for _, ev in stopped_items:
                     ev.resource_measurements["status"] = "STOPPED_EARLY"
+                early_stopped_count += len(stopped_items)
                 active_candidates = [c for c, _ in promoted_items]
+
+            if self.progress_callback is not None:
+                elapsed_cb = time.perf_counter() - start_wall
+                try:
+                    self.progress_callback(
+                        {
+                            "current_candidate": None,
+                            "completed_candidates": len(self.evaluation_history),
+                            "current_rung": rung_idx + 1,
+                            "completed_rungs": rung_idx + 1,
+                            "current_best_score": None if best_score == -float("inf") else round(float(best_score), 5),
+                            "elapsed_seconds": round(elapsed_cb, 2),
+                            "remaining_budget_seconds": round(max(0.0, time_limit - elapsed_cb), 2),
+                            "early_stopped_candidates": early_stopped_count,
+                            "fidelity": fidelity,
+                        }
+                    )
+                except Exception:
+                    pass
 
             logger.info(
                 "Rung completed: Promoted %d candidates, Stopped early %d candidates",

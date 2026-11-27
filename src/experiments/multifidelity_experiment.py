@@ -16,7 +16,7 @@ import json
 import logging
 from pathlib import Path
 import time
-from typing import Any, Mapping, Optional, Sequence
+from typing import Any, Callable, Mapping, Optional, Sequence
 import uuid
 
 import numpy as np
@@ -50,6 +50,7 @@ from src.experiments.telemetry import TelemetryTracker
 from src.metrics.calibration import compute_expected_calibration_error
 from src.metrics.classification import evaluate_classification
 from src.metrics.regret import calculate_search_regret, quality_under_budget
+from src.metrics.slices import evaluate_condition_slices
 from src.optimization.interfaces import SearchBudget
 from src.optimization.pareto import (
     ModelCandidate,
@@ -73,7 +74,10 @@ def run_multifidelity_experiment(
     min_fidelity: Optional[float] = None,
     estimator_list: Optional[Sequence[str]] = None,
     selection_strategy: Optional[str] = None,
+    cost_metric: Optional[str] = None,
+    min_finalists: Optional[int] = None,
     constraints: Optional[Mapping[str, Any]] = None,
+    progress_callback: Optional[Callable[[Mapping[str, Any]], None]] = None,
     verbose: int = 1,
 ) -> dict[str, Any]:
     """Execute the full reproducible O3 Multi-Fidelity Optimization experiment."""
@@ -121,6 +125,16 @@ def run_multifidelity_experiment(
         selection_strategy
         if selection_strategy is not None
         else (mf_cfg.get("strategy") or mf_cfg.get("selection_strategy", "knee_point"))
+    )
+    requested_cost_metric = str(
+        cost_metric
+        if cost_metric is not None
+        else mf_cfg.get("cost_metric", "wall_clock_seconds")
+    )
+    finalists_min = int(
+        min_finalists
+        if min_finalists is not None
+        else mf_cfg.get("min_finalists", 1)
     )
     estimators = list(
         estimator_list
@@ -197,6 +211,8 @@ def run_multifidelity_experiment(
         random_state=random_seed,
         n_jobs=n_jobs,
         early_stopping=bool(mf_cfg.get("early_stopping", True)),
+        min_finalists=finalists_min,
+        progress_callback=progress_callback,
     )
 
     search_budget = SearchBudget(wall_clock_seconds=time_budget)
@@ -271,6 +287,8 @@ def run_multifidelity_experiment(
                     "wall_clock_seconds": cumulative_runtime,
                     "mean_cpu_percent": weighted_cpu,
                     "peak_memory_mb": max(float(ev.resource_measurements.get("peak_memory_mb", 0.0)) for ev in ev_list),
+                    "energy_proxy_joules": j_est,
+                    **({"carbon_proxy_grams": co2_est} if co2_est is not None else {}),
                 },
                 energy_proxy_joules=j_est,
                 carbon_proxy_grams=co2_est,
@@ -278,13 +296,28 @@ def run_multifidelity_experiment(
             )
         )
 
-    # 8. Constrained Pareto Model Selection
+    # 8. Constrained Pareto Model Selection (with honest carbon-normalised fallback if unavailable)
+    active_cost_metric = requested_cost_metric
+    carbon_selection_status = "not_requested"
+    if requested_cost_metric == "carbon_proxy_grams":
+        if all(c.carbon_proxy_grams is not None for c in model_candidates):
+            carbon_selection_status = "active_proxy_normalised"
+        else:
+            carbon_selection_status = "unavailable_missing_grid_intensity_fallback_wall_clock"
+            active_cost_metric = "wall_clock_seconds"
+            logger.warning(
+                "Carbon-normalised selection requested, but grid_carbon_intensity_g_per_kwh is unavailable; "
+                "falling back to wall_clock_seconds."
+            )
+    elif requested_cost_metric == "energy_proxy_joules":
+        carbon_selection_status = "energy_proxy_normalised"
+
     pareto_res = constrained_pareto_selection(
         candidates=model_candidates,
         constraints=active_constraints,
         strategy=sel_strategy,
         quality_metric=target_metric,
-        cost_metric="wall_clock_seconds",
+        cost_metric=active_cost_metric,
     )
 
     selected_cand = pareto_res.selected_candidate
@@ -326,6 +359,15 @@ def run_multifidelity_experiment(
     pos_idx = val_classes.index(pos_label)
     test_pos_scores = test_probs[:, pos_idx]
     val_pos_scores = val_probs[:, pos_idx]
+
+    # Condition-wise demographic/operational slices on held-out test split
+    raw_test_df = pd.concat([split.X_test, split.y_test], axis=1)
+    condition_slices = evaluate_condition_slices(
+        raw_test_df,
+        split.y_test,
+        test_pos_scores,
+        threshold=0.5,
+    )
 
     # Calibration error
     cal_result = compute_expected_calibration_error(
@@ -434,10 +476,14 @@ def run_multifidelity_experiment(
         "algorithm": "SuccessiveHalving_MultiFidelity",
         "selected_candidate": selected_cand.to_dict(),
         "selection_strategy": sel_strategy,
+        "requested_cost_metric": requested_cost_metric,
+        "active_cost_metric": active_cost_metric,
+        "carbon_normalised_status": carbon_selection_status,
         "validation_metrics": val_metrics,
         "test_metrics_default_threshold": test_metrics,
         "test_metrics_optimal_threshold": test_optimal_metrics,
         "calibration": cal_result.to_dict(),
+        "condition_slices": condition_slices,
         "search_regret": regret_res.to_dict(),
         "explainability": explainability_report,
         "pareto_summary": {
@@ -445,6 +491,9 @@ def run_multifidelity_experiment(
             "frontier_candidates": [c.candidate_id for c in pareto_res.pareto_frontier],
             "all_candidates": [c.to_dict() for c in pareto_res.all_candidates],
             "selected_candidate_id": selected_cand.candidate_id if selected_cand else None,
+            "selection_rationale": pareto_res.selection_rationale,
+            "cost_metric": active_cost_metric,
+            "feasibility_audit": pareto_res.feasibility_audit,
         },
         "budget_consumed": search_result.budget_consumed,
     }

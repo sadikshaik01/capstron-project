@@ -61,6 +61,9 @@ multifidelity:
   # Initial number of sampled candidate configurations
   n_initial_candidates: 12
 
+  # Minimum number of promising finalists preserved for full-fidelity Pareto comparison
+  min_finalists: 3
+
   # Successive Halving growth factor (eta = 2.0: doubles training subset per rung, prunes bottom 50%)
   growth_factor: 2.0
 
@@ -84,9 +87,19 @@ multifidelity:
   # - "lowest_cost": lowest runtime/cost on the feasible frontier
   strategy: knee_point
 
+  # Pareto cost dimension: "wall_clock_seconds", "energy_proxy_joules", or "carbon_proxy_grams"
+  cost_metric: carbon_proxy_grams
+
   # Operational quality and resource constraints for Pareto feasibility filtering
   constraints:
     min_roc_auc: 0.70
+
+sustainability:
+  # Declared grid carbon intensity factor for software TDP proxy estimation (not measured hardware energy)
+  carbon_intensity_g_per_kwh: 475.0
+  carbon_intensity_source: "IEA Global Average Grid Carbon Intensity (declared proxy)"
+  carbon_intensity_region: "Global_Reference"
+  carbon_intensity_timestamp: "2024"
 
 results:
   root_dir: results

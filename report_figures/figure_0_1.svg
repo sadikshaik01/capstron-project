@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="762.12pt" height="419.112pt" viewBox="0 0 762.12 419.112" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-26T22:57:37.225103</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 419.112 
+L 762.12 419.112 
+L 762.12 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 28.88388 131.851296 
+L 232.26372 131.851296 
+Q 241.23636 131.851296 241.23636 126.994752 
+L 241.23636 63.454968 
+Q 241.23636 58.598424 232.26372 58.598424 
+L 28.88388 58.598424 
+Q 19.91124 58.598424 19.91124 63.454968 
+L 19.91124 126.994752 
+Q 19.91124 131.851296 28.88388 131.851296 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #ebf4ff; stroke: #1b3b6f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 28.88388 222.911496 
+L 232.26372 222.911496 
+Q 241.23636 222.911496 241.23636 218.054952 
+L 241.23636 154.515168 
+Q 241.23636 149.658624 232.26372 149.658624 
+L 28.88388 149.658624 
+Q 19.91124 149.658624 19.91124 154.515168 
+L 19.91124 218.054952 
+Q 19.91124 222.911496 28.88388 222.911496 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #ebf4ff; stroke: #1b3b6f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 28.88388 313.971696 
+L 232.26372 313.971696 
+Q 241.23636 313.971696 241.23636 309.115152 
+L 241.23636 245.575368 
+Q 241.23636 240.718824 232.26372 240.718824 
+L 28.88388 240.718824 
+Q 19.91124 240.718824 19.91124 245.575368 
+L 19.91124 309.115152 
+Q 19.91124 313.971696 28.88388 313.971696 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #ebf4ff; stroke: #1b3b6f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 28.88388 394.914096 
+L 232.26372 394.914096 
+Q 241.23636 394.914096 241.23636 390.057552 
+L 241.23636 340.682688 
+Q 241.23636 335.826144 232.26372 335.826144 
+L 28.88388 335.826144 
+Q 19.91124 335.826144 19.91124 340.682688 
+L 19.91124 390.057552 
+Q 19.91124 394.914096 28.88388 394.914096 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #f4f8fd; stroke: #2b6cb0; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 265.1634 395.72352 
+L 265.1634 57.789 
+" clip-path="url(#p8ac4af7d50)" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #1b3b6f; stroke-width: 1.6"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 294.32448 224.935056 
+L 501.44292 224.935056 
+Q 510.41556 224.935056 510.41556 220.078512 
+L 510.41556 63.454968 
+Q 510.41556 58.598424 501.44292 58.598424 
+L 294.32448 58.598424 
+Q 285.35184 58.598424 285.35184 63.454968 
+L 285.35184 220.078512 
+Q 285.35184 224.935056 294.32448 224.935056 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #ecfdf5; stroke: #065f46; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 529.85628 224.935056 
+L 733.23612 224.935056 
+Q 742.20876 224.935056 742.20876 220.078512 
+L 742.20876 63.454968 
+Q 742.20876 58.598424 733.23612 58.598424 
+L 529.85628 58.598424 
+Q 520.88364 58.598424 520.88364 63.454968 
+L 520.88364 220.078512 
+Q 520.88364 224.935056 529.85628 224.935056 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #fffbeb; stroke: #92400e; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 294.32448 394.914096 
+L 733.23612 394.914096 
+Q 742.20876 394.914096 742.20876 390.057552 
+L 742.20876 245.575368 
+Q 742.20876 240.718824 733.23612 240.718824 
+L 294.32448 240.718824 
+Q 285.35184 240.718824 285.35184 245.575368 
+L 285.35184 390.057552 
+Q 285.35184 394.914096 294.32448 394.914096 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #fef2f2; stroke: #991b1b; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f2c59" x="381.06" y="29.599251" transform="rotate(-0 381.06 29.599251)">Figure 0.1: Project Mechanism and Evidence Boundary</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #334155" x="381.06" y="42.520402" transform="rotate(-0 381.06 42.520402)">KLCAP-2026-00160 — Separation of Verified Measurements, Software Proxy Estimates, and Unsupported Hardware Claims</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 27.38844 82.881144 
+L 233.75916 82.881144 
+Q 241.23636 82.881144 241.23636 78.834024 
+L 241.23636 62.645544 
+Q 241.23636 58.598424 233.75916 58.598424 
+L 27.38844 58.598424 
+Q 19.91124 58.598424 19.91124 62.645544 
+L 19.91124 78.834024 
+Q 19.91124 82.881144 27.38844 82.881144 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 27.38844 173.941344 
+L 233.75916 173.941344 
+Q 241.23636 173.941344 241.23636 169.894224 
+L 241.23636 153.705744 
+Q 241.23636 149.658624 233.75916 149.658624 
+L 27.38844 149.658624 
+Q 19.91124 149.658624 19.91124 153.705744 
+L 19.91124 169.894224 
+Q 19.91124 173.941344 27.38844 173.941344 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 27.38844 265.001544 
+L 233.75916 265.001544 
+Q 241.23636 265.001544 241.23636 260.954424 
+L 241.23636 244.765944 
+Q 241.23636 240.718824 233.75916 240.718824 
+L 27.38844 240.718824 
+Q 19.91124 240.718824 19.91124 244.765944 
+L 19.91124 260.954424 
+Q 19.91124 265.001544 27.38844 265.001544 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_3">
+    <g id="patch_12">
+     <path d="M 216.16715 56.668896 
+L 314.15965 56.668896 
+Q 315.91965 56.668896 315.91965 54.908896 
+L 315.91965 46.908896 
+Q 315.91965 45.148896 314.15965 45.148896 
+L 216.16715 45.148896 
+Q 214.40715 45.148896 214.40715 46.908896 
+L 214.40715 54.908896 
+Q 214.40715 56.668896 216.16715 56.668896 
+z
+" style="fill: #1b3b6f"/>
+    </g>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="265.1634" y="52.987021" transform="rotate(-0 265.1634 52.987021)">EVIDENCE BOUNDARY</text>
+   </g>
+   <g id="patch_13">
+    <path d="M 292.82904 83.690568 
+L 502.93836 83.690568 
+Q 510.41556 83.690568 510.41556 79.643448 
+L 510.41556 62.645544 
+Q 510.41556 58.598424 502.93836 58.598424 
+L 292.82904 58.598424 
+Q 285.35184 58.598424 285.35184 62.645544 
+L 285.35184 79.643448 
+Q 285.35184 83.690568 292.82904 83.690568 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #065f46; stroke: #065f46; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 528.36084 83.690568 
+L 734.73156 83.690568 
+Q 742.20876 83.690568 742.20876 79.643448 
+L 742.20876 62.645544 
+Q 742.20876 58.598424 734.73156 58.598424 
+L 528.36084 58.598424 
+Q 520.88364 58.598424 520.88364 62.645544 
+L 520.88364 79.643448 
+Q 520.88364 83.690568 528.36084 83.690568 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #92400e; stroke: #92400e; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 292.82904 265.810968 
+L 734.73156 265.810968 
+Q 742.20876 265.810968 742.20876 261.763848 
+L 742.20876 244.765944 
+Q 742.20876 240.718824 734.73156 240.718824 
+L 292.82904 240.718824 
+Q 285.35184 240.718824 285.35184 244.765944 
+L 285.35184 261.763848 
+Q 285.35184 265.810968 292.82904 265.810968 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #991b1b; stroke: #991b1b; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="130.5738" y="73.026065" transform="rotate(-0 130.5738 73.026065)">1. Leakage-Resistant Data Pipeline</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(64.454784 95.984836)">UCI Bank Marketing (45,211 x 17)</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(48.261253 106.280836)">Exclude post-call 'duration' -&gt; 50 features</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(62.612644 116.576836)">Stratified 64/16/20 split (seed=42)</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="130.5738" y="164.086265" transform="rotate(-0 130.5738 164.086265)">2. Multi-Fidelity Search (O3)</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(56.846128 187.045036)">Custom Successive Halving (eta=2.0)</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(53.696878 197.272177)">Rungs: 12.5% -&gt; 25% -&gt; 50% -&gt; 100%</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(53.375738 207.933802)">12 -&gt; 6 -&gt; 3 -&gt; 1 candidates (22 evals)</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="130.5738" y="255.146465" transform="rotate(-0 130.5738 255.146465)">3. Constrained Pareto &amp; Explainability</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(54.47505 277.996768)">Feasibility filter (min_roc_auc &gt;= 0.70)</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(62.5383 288.292768)">Knee-point selection (cand_001_rf)</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(52.016831 298.697236)">Val permutation importance &amp; threshold</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f2c59" x="130.5738" y="358.18614" transform="rotate(-0 130.5738 358.18614)">4. Single Held-Out Test Evaluation</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(54.435441 372.526819)">9,043 test rows evaluated strictly once</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(63.697331 382.419413)">ROC-AUC: 0.79746 | ECE: 0.01474</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="397.8837" y="73.37848" transform="rotate(-0 397.8837 73.37848)">DIRECTLY MEASURED &amp; VERIFIED</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(345.611731 103.748491)">Wall-Clock Search Runtime:</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(338.221919 113.329241)">  • O2 FLAML (120s): 120.050 s</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(312.938856 123.076241)">  • O3 Multi-Fidelity: 28.7765 s (4.17x faster)</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(397.8837 131.011116)"/>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(347.658388 143.140241)">Process Telemetry (psutil):</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(329.679044 153.172241)">  • CPU % &amp; Peak RSS Memory (MB)</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(397.8837 161.107116)"/>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(336.816512 173.972491)">Predictive &amp; Calibration Metrics:</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(308.963106 183.553241)">  • O3 Test ROC-AUC: 0.79746 (vs O2 0.79878)</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(324.286606 193.589397)">  • Test ECE: 0.01474 (&lt;= 0.05 bound)</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(331.301169 203.769835)">  • Automated Tests: 129/129 PASS</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="631.5462" y="73.37848" transform="rotate(-0 631.5462 73.37848)">PROXY ESTIMATES (NOT MEASURED)</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(576.5412 113.044241)">TDP CPU Linear Proxy Model:</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(550.818763 122.970553)">  • is_measured = False (proxy_estimated)</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(546.733169 133.397397)">  • Idle 15.0 W to Max TDP 65.0 W (12 CPUs)</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(548.941919 143.034553)">  • O3 Proxy Energy: 189.22 J (cand_001_rf)</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(631.5462 151.075116)"/>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(560.799106 163.204241)">Carbon Proxy Status (run 0a6a38e4):</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(569.322387 173.130553)">  • carbon_status = 'unavailable'</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(572.311325 183.162553)">  • grid_carbon_intensity = null</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(567.790512 193.300241)">  • No physical power meter used</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="513.7803" y="255.49888" transform="rotate(-0 513.7803 255.49888)">OUT-OF-SCOPE / UNSUPPORTED CLAIMS (EXPLICITLY EXCLUDED)</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(434.926738 284.077961)">1. Direct Hardware Energy Measurement:</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(345.699175 294.004273)">   • Windows AMD64 lacks Intel RAPL / IPMI counters (status = 'hardware_unsupported').</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(374.630238 304.141961)">   • O2 baseline energy is null; no measured energy reduction is claimed.</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(513.7803 312.076836)"/>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(435.888019 324.942211)">2. Measured Carbon Emission Reduction:</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(386.8033 334.237961)">   • No live grid telemetry or physical power meter was connected.</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(513.7803 342.172836)"/>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(389.247769 354.301961)">3. Quality Superiority (KPI-1) &amp; Multi-Trial Latency Bounds (KPI-2):</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(339.60255 364.333961)">   • KPI-1 (+5% AUC target) is FAIL (-0.165% vs matched O2 0.79878; -1.061% vs 0.80601).</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #1e293b" transform="translate(347.070738 374.365961)">   • KPI-2 p95/p99 requires &gt;= 30 repeated trials; current evidence is single-run timing.</text>
+   </g>
+   <g id="patch_16">
+    <path d="M 130.5738 133.85549 
+Q 130.5738 140.755857 130.5738 146.266981 
+" clip-path="url(#p8ac4af7d50)" style="fill: none; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 134.0738 140.266981 
+L 130.5738 146.266981 
+L 127.0738 140.266981 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 130.5738 224.91569 
+Q 130.5738 231.816057 130.5738 237.327181 
+" clip-path="url(#p8ac4af7d50)" style="fill: none; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 134.0738 231.327181 
+L 130.5738 237.327181 
+L 127.0738 231.327181 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 130.5738 315.969863 
+Q 130.5738 324.896948 130.5738 332.434789 
+" clip-path="url(#p8ac4af7d50)" style="fill: none; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 134.0738 326.434789 
+L 130.5738 332.434789 
+L 127.0738 326.434789 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 242.050391 184.026093 
+Q 263.293952 167.061358 283.451946 150.963538 
+" clip-path="url(#p8ac4af7d50)" style="fill: none; stroke: #065f46; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 276.579425 151.972724 
+L 283.451946 150.963538 
+L 280.947561 157.442586 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #065f46; stroke: #065f46; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 396.0144 226.938855 
+Q 396.0144 233.032103 396.0144 237.736108 
+" clip-path="url(#p8ac4af7d50)" style="fill: none; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 399.5144 231.736108 
+L 396.0144 237.736108 
+L 392.5144 231.736108 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 631.5462 226.938855 
+Q 631.5462 233.032103 631.5462 237.736108 
+" clip-path="url(#p8ac4af7d50)" style="fill: none; stroke-dasharray: 5.18,2.24; stroke-dashoffset: 0; stroke: #92400e; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 635.0462 231.736108 
+L 631.5462 237.736108 
+L 628.0462 231.736108 
+z
+" clip-path="url(#p8ac4af7d50)" style="fill: #92400e; stroke-dasharray: 5.18,2.24; stroke-dashoffset: 0; stroke: #92400e; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p8ac4af7d50">
+   <rect x="7.2" y="7.2" width="747.72" height="404.712"/>
+  </clipPath>
+ </defs>
+</svg>

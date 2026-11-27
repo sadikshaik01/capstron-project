@@ -7,10 +7,12 @@ import pytest
 
 from src.db.database import (
     get_all_experiments,
+    get_candidates_for_experiment,
     get_experiment_by_id,
     get_overview_statistics,
     init_db,
     record_acceptance_test,
+    record_candidates,
     record_experiment,
     record_prediction,
     sync_experiments_from_disk,
@@ -75,3 +77,20 @@ def test_sync_experiments_from_disk(temp_db):
         assert count > 0
         all_exps = get_all_experiments(db_path=temp_db)
         assert len(all_exps) == count
+
+
+def test_record_and_query_candidates(temp_db):
+    record_experiment({"experiment_id": "exp_cand_1", "task": "o3", "budget": 60.0, "runtime": 10.0, "seed": 42}, db_path=temp_db)
+    inserted = record_candidates(
+        "exp_cand_1",
+        [
+            {"candidate_id": "c1", "estimator_name": "rf", "rung": 1, "fidelity": 0.125, "quality_score": 0.78, "status": "PROMOTED"},
+            {"candidate_id": "c2", "estimator_name": "lrl2", "rung": 1, "fidelity": 0.125, "quality_score": 0.71, "status": "STOPPED_EARLY"},
+        ],
+        db_path=temp_db,
+    )
+    assert inserted == 2
+    rows = get_candidates_for_experiment("exp_cand_1", db_path=temp_db)
+    assert len(rows) == 2
+    assert rows[0]["candidate_id"] == "c1"
+    assert rows[1]["eliminated"] == 1

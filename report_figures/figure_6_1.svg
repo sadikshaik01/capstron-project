@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="750.96pt" height="413.568pt" viewBox="0 0 750.96 413.568" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-26T22:57:46.059349</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 413.568 
+L 750.96 413.568 
+L 750.96 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 32.24304 194.010624 
+L 217.85616 194.010624 
+Q 226.69488 194.010624 226.69488 189.220608 
+L 226.69488 64.680192 
+Q 226.69488 59.890176 217.85616 59.890176 
+L 32.24304 59.890176 
+Q 23.40432 59.890176 23.40432 64.680192 
+L 23.40432 189.220608 
+Q 23.40432 194.010624 32.24304 194.010624 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #ecfdf5; stroke: #065f46; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 32.24304 361.661184 
+L 217.85616 361.661184 
+Q 226.69488 361.661184 226.69488 356.871168 
+L 226.69488 224.347392 
+Q 226.69488 219.557376 217.85616 219.557376 
+L 32.24304 219.557376 
+Q 23.40432 219.557376 23.40432 224.347392 
+L 23.40432 356.871168 
+Q 23.40432 361.661184 32.24304 361.661184 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #ebf4ff; stroke: #1b3b6f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 260.57664 201.993984 
+L 483.01776 201.993984 
+Q 491.85648 201.993984 491.85648 197.203968 
+L 491.85648 64.680192 
+Q 491.85648 59.890176 483.01776 59.890176 
+L 260.57664 59.890176 
+Q 251.73792 59.890176 251.73792 64.680192 
+L 251.73792 197.203968 
+Q 251.73792 201.993984 260.57664 201.993984 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #ecfdf5; stroke: #065f46; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 260.57664 361.661184 
+L 483.01776 361.661184 
+Q 491.85648 361.661184 491.85648 356.871168 
+L 491.85648 224.347392 
+Q 491.85648 219.557376 483.01776 219.557376 
+L 260.57664 219.557376 
+Q 251.73792 219.557376 251.73792 224.347392 
+L 251.73792 356.871168 
+Q 251.73792 361.661184 260.57664 361.661184 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #ecfdf5; stroke: #065f46; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 518.37264 158.085504 
+L 718.71696 158.085504 
+Q 727.55568 158.085504 727.55568 153.295488 
+L 727.55568 64.680192 
+Q 727.55568 59.890176 718.71696 59.890176 
+L 518.37264 59.890176 
+Q 509.53392 59.890176 509.53392 64.680192 
+L 509.53392 153.295488 
+Q 509.53392 158.085504 518.37264 158.085504 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #fef2f2; stroke: #991b1b; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 518.37264 361.661184 
+L 718.71696 361.661184 
+Q 727.55568 361.661184 727.55568 356.871168 
+L 727.55568 180.438912 
+Q 727.55568 175.648896 718.71696 175.648896 
+L 518.37264 175.648896 
+Q 509.53392 175.648896 509.53392 180.438912 
+L 509.53392 356.871168 
+Q 509.53392 361.661184 518.37264 361.661184 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #f4f8fd; stroke: #1b3b6f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f2c59" x="375.48" y="29.432931" transform="rotate(-0 375.48 29.432931)">Figure 6.1: Verification and Acceptance Evidence Flow</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #334155" x="375.48" y="42.132322" transform="rotate(-0 375.48 42.132322)">Clear Separation Between Passed Verification Suites (AC-1..4, NT-1..6, 129/129 Tests) and KPI Outcomes (KPI-1 FAIL)</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 30.76992 85.436928 
+L 219.32928 85.436928 
+Q 226.69488 85.436928 226.69488 81.445248 
+L 226.69488 63.881856 
+Q 226.69488 59.890176 219.32928 59.890176 
+L 30.76992 59.890176 
+Q 23.40432 59.890176 23.40432 63.881856 
+L 23.40432 81.445248 
+Q 23.40432 85.436928 30.76992 85.436928 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #065f46; stroke: #065f46; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 30.76992 245.104128 
+L 219.32928 245.104128 
+Q 226.69488 245.104128 226.69488 241.112448 
+L 226.69488 223.549056 
+Q 226.69488 219.557376 219.32928 219.557376 
+L 30.76992 219.557376 
+Q 23.40432 219.557376 23.40432 223.549056 
+L 23.40432 241.112448 
+Q 23.40432 245.104128 30.76992 245.104128 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 259.10352 85.436928 
+L 484.49088 85.436928 
+Q 491.85648 85.436928 491.85648 81.445248 
+L 491.85648 63.881856 
+Q 491.85648 59.890176 484.49088 59.890176 
+L 259.10352 59.890176 
+Q 251.73792 59.890176 251.73792 63.881856 
+L 251.73792 81.445248 
+Q 251.73792 85.436928 259.10352 85.436928 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #065f46; stroke: #065f46; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 259.10352 245.104128 
+L 484.49088 245.104128 
+Q 491.85648 245.104128 491.85648 241.112448 
+L 491.85648 223.549056 
+Q 491.85648 219.557376 484.49088 219.557376 
+L 259.10352 219.557376 
+Q 251.73792 219.557376 251.73792 223.549056 
+L 251.73792 241.112448 
+Q 251.73792 245.104128 259.10352 245.104128 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #065f46; stroke: #065f46; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 516.89952 85.436928 
+L 720.19008 85.436928 
+Q 727.55568 85.436928 727.55568 81.445248 
+L 727.55568 63.881856 
+Q 727.55568 59.890176 720.19008 59.890176 
+L 516.89952 59.890176 
+Q 509.53392 59.890176 509.53392 63.881856 
+L 509.53392 81.445248 
+Q 509.53392 85.436928 516.89952 85.436928 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #991b1b; stroke: #991b1b; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 516.89952 201.195648 
+L 720.19008 201.195648 
+Q 727.55568 201.195648 727.55568 197.203968 
+L 727.55568 179.640576 
+Q 727.55568 175.648896 720.19008 175.648896 
+L 516.89952 175.648896 
+Q 509.53392 175.648896 509.53392 179.640576 
+L 509.53392 197.203968 
+Q 509.53392 201.195648 516.89952 201.195648 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="125.0496" y="75.053755" transform="rotate(-0 125.0496 75.053755)">Automated Pytest Suite</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(75.085725 102.94351)">tests/ (20+ test modules)</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(56.617397 113.23951)">Result: 129 / 129 PASSED (31.99 s)</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(125.0496 121.086432)"/>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(110.283225 134.22151)">Covers:</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(65.853694 143.830744)">  • Data, Split &amp; Preprocessing</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(63.635569 154.126744)">  • Successive Halving &amp; Pareto</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(76.419647 164.731088)">  • REST API &amp; SQLite DB</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(63.937209 174.718744)">  • Failure &amp; Boundary Injection</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="125.0496" y="234.720955" transform="rotate(-0 125.0496 234.720955)">Acceptance &amp; Negative Harness</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(73.827366 266.197156)">scripts/run_acceptance.py</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(63.783037 276.601624)">src/experiments/acceptance.py</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(125.0496 284.745312)"/>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(78.358678 297.949249)">Persists Audit Evidence:</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(80.849803 307.489624)">  • results/acceptance/</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(74.528756 317.677156)">    acceptance_report.json</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(74.028459 328.081624)">  • results/experiments.db</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(67.001756 338.269156)">    (acceptance_records table)</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="371.7972" y="74.897872" transform="rotate(-0 371.7972 74.897872)">Acceptance Criteria: AC-1 to AC-4 [PASS]</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(281.677723 117.236831)">AC-1 [PASS]: Disjoint 64/16/20 split (0 overlap)</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(278.879856 127.693792)">AC-2 [PASS]: Hard-constraint abstention verified</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(283.575653 137.857792)">AC-3 [PASS]: 'duration' excluded; 50 features;</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(303.958395 148.474768)">             5 condition-wise test slices</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(274.575677 157.892831)">AC-4 [PASS]: Frozen Python 3.12.14, sklearn 1.7.2,</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(293.644005 168.056831)">             FLAML 2.7.0, seed=42 envelope</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="371.7972" y="234.565072" transform="rotate(-0 371.7972 234.565072)">Negative Tests: NT-1 to NT-6 [PASS]</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(279.31238 276.904031)">NT-1 [PASS]: Multi-fidelity pruning under budget</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(289.056489 287.068031)">NT-2 [PASS]: Invalid schema error recovery</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(296.943575 297.232031)">NT-3 [PASS]: Rejects incomplete inputs</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(281.153762 307.396031)">NT-4 [PASS]: Custom SH independent of FLAML</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(284.018403 317.560031)">NT-5 [PASS]: Unequal budget detection check</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(276.544591 327.724031)">NT-6 [PASS]: TDP energy proxy &amp; cost accounting</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="618.5448" y="74.897872" transform="rotate(-0 618.5448 74.897872)">KPI-1: Quality Under Budget [FAIL]</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(540.083605 105.446591)">Target: &gt;= +5% relative ROC-AUC vs O2</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(525.222605 115.903552)">Observed: O3 0.79746 vs O2 0.79878 (-0.165%)</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(555.19305 126.067552)">(vs earlier O2 0.80601: -1.061%)</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(549.57205 136.684528)">Honest FAIL — trade-off not inflated</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="618.5448" y="190.656592" transform="rotate(-0 618.5448 190.656592)">KPI-2 to KPI-6 Evidence Summary</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(547.522527 224.750752)">KPI-2 (Time): 28.7765 s vs 120.050 s</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(543.612972 234.621791)">  (23.97% of O2; single-run, &lt;30 trials)</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(618.5448 242.661072)"/>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(548.800245 254.949791)">KPI-3 (Regret): 0.0000 finalist regret</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(554.95423 265.859728)">  within O3 evaluated candidates</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(618.5448 273.153072)"/>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(547.2043 285.734752)">KPI-4 (ECE): 0.01474 &lt;= 0.05 [PASS]</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(618.5448 293.481072)"/>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(549.81087 305.76558)">KPI-5 (Energy): 189.22 J TDP PROXY</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(550.556808 315.933791)">  (Not measured; O2 energy = null)</text>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(618.5448 323.973072)"/>
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(546.639433 336.261791)">KPI-6 (Stability): Deterministic [PASS]</text>
+   </g>
+   <g id="patch_14">
+    <path d="M 125.0496 196.009582 
+Q 125.0496 206.784595 125.0496 216.170363 
+" clip-path="url(#p8180da9fd5)" style="fill: none; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 128.5496 210.170363 
+L 125.0496 216.170363 
+L 121.5496 210.170363 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 227.103755 260.712367 
+Q 239.215979 202.794333 251.043826 146.236127 
+" clip-path="url(#p8180da9fd5)" style="fill: none; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 246.389746 151.392632 
+L 251.043826 146.236127 
+L 253.241521 152.825523 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 228.599398 301.977187 
+Q 239.215381 298.592965 248.507749 295.630692 
+" clip-path="url(#p8180da9fd5)" style="fill: none; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 241.728151 294.11839 
+L 248.507749 295.630692 
+L 243.854233 300.787706 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 493.045478 133.32286 
+Q 500.694931 122.959084 507.519379 113.713058 
+" clip-path="url(#p8180da9fd5)" style="fill: none; stroke-dasharray: 5.18,2.24; stroke-dashoffset: 0; stroke: #991b1b; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 501.140256 116.462019 
+L 507.519379 113.713058 
+L 506.772275 120.618985 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #991b1b; stroke-dasharray: 5.18,2.24; stroke-dashoffset: 0; stroke: #991b1b; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 493.338951 277.295234 
+Q 500.6941 270.651873 507.018287 264.939704 
+" clip-path="url(#p8180da9fd5)" style="fill: none; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 500.21967 266.364063 
+L 507.018287 264.939704 
+L 504.911673 271.558781 
+z
+" clip-path="url(#p8180da9fd5)" style="fill: #1b3b6f; stroke: #1b3b6f; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p8180da9fd5">
+   <rect x="7.2" y="7.2" width="736.56" height="399.168"/>
+  </clipPath>
+ </defs>
+</svg>

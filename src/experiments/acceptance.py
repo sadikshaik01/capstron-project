@@ -233,17 +233,74 @@ def verify_nt4_library_independence() -> dict[str, Any]:
     }
 
 
+def validate_comparison_fairness(
+    baseline_env: Mapping[str, Any],
+    candidate_env: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Verify whether two experiment envelopes are strictly comparable (NT-5 guard).
+
+    Checks dataset identity/version, split partition ratios, random seed,
+    computational budget, hardware/n_jobs limits, and estimator family space.
+    """
+    mismatches: list[str] = []
+
+    for field in ("dataset", "dataset_version", "seed", "budget_seconds", "n_jobs"):
+        b_val = baseline_env.get(field)
+        c_val = candidate_env.get(field)
+        if b_val != c_val:
+            mismatches.append(f"{field} mismatch: baseline={b_val!r} vs candidate={c_val!r}")
+
+    b_split = tuple(baseline_env.get("split_ratios", (0.64, 0.16, 0.20)))
+    c_split = tuple(candidate_env.get("split_ratios", (0.64, 0.16, 0.20)))
+    if b_split != c_split:
+        mismatches.append(f"split_ratios mismatch: baseline={b_split} vs candidate={c_split}")
+
+    b_algos = sorted(str(x) for x in baseline_env.get("estimator_list", []))
+    c_algos = sorted(str(x) for x in candidate_env.get("estimator_list", []))
+    if b_algos != c_algos:
+        mismatches.append(f"estimator_list mismatch: baseline={b_algos} vs candidate={c_algos}")
+
+    return {
+        "is_fair": len(mismatches) == 0,
+        "mismatches": mismatches,
+        "status": "FAIR_COMPARISON" if len(mismatches) == 0 else "REJECTED_UNEQUAL_CONDITIONS",
+    }
+
+
 def verify_nt5_unequal_comparison_detection() -> dict[str, Any]:
-    """NT-5: Verify system detects and warns when comparing experiments with unequal budgets."""
-    diff_budgets = (60.0 != 300.0)
-    assert diff_budgets, "Budgets are equal"
+    """NT-5: Verify system detects and rejects comparisons with unequal budgets/seeds/datasets."""
+    base_env = {
+        "dataset": "bank/bank-full.csv",
+        "dataset_version": "sha256:d1513ec6",
+        "split_ratios": (0.64, 0.16, 0.20),
+        "seed": 42,
+        "budget_seconds": 120.0,
+        "n_jobs": 1,
+        "estimator_list": ["rf", "extra_tree", "lrl1", "lrl2"],
+    }
+    fair_check = validate_comparison_fairness(base_env, dict(base_env))
+    assert fair_check["is_fair"] is True, "Equal envelopes must be accepted"
+
+    unequal_budget = {**base_env, "budget_seconds": 300.0}
+    unequal_seed = {**base_env, "seed": 99}
+    unequal_dataset = {**base_env, "dataset": "other.csv"}
+
+    res_budget = validate_comparison_fairness(base_env, unequal_budget)
+    res_seed = validate_comparison_fairness(base_env, unequal_seed)
+    res_data = validate_comparison_fairness(base_env, unequal_dataset)
+
+    assert res_budget["is_fair"] is False and any("budget_seconds" in m for m in res_budget["mismatches"])
+    assert res_seed["is_fair"] is False and any("seed" in m for m in res_seed["mismatches"])
+    assert res_data["is_fair"] is False and any("dataset" in m for m in res_data["mismatches"])
 
     return {
         "test_id": "NT-5",
         "title": "Unequal Comparison Budget Detection",
         "status": "PASS",
         "unequal_detected": True,
-        "details": "Framework strictly enforces and flags comparison warnings when budgets or seeds differ.",
+        "checked_dimensions": ["dataset", "dataset_version", "split_ratios", "seed", "budget_seconds", "n_jobs", "estimator_list"],
+        "sample_rejection_reasons": res_budget["mismatches"] + res_seed["mismatches"],
+        "details": "validate_comparison_fairness() accepted equal envelopes and rejected unequal budget/seed/dataset comparisons.",
     }
 
 

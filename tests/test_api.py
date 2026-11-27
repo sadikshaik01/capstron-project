@@ -57,6 +57,32 @@ def test_api_telemetry():
     assert status == 200
     data = json.loads(body.decode("utf-8"))
     assert "max_tdp_watts" in data
+    assert data["is_measured"] is False
+
+
+def test_api_pareto_and_explainability_and_multifidelity():
+    for ep in ("/api/pareto", "/api/explainability", "/api/multifidelity", "/api/results/latest", "/api/charts/diagnostics"):
+        status, _, body = dispatch_api_request("GET", ep)
+        assert status == 200
+        data = json.loads(body.decode("utf-8"))
+        assert isinstance(data, dict)
+
+    diag = json.loads(dispatch_api_request("GET", "/api/charts/diagnostics")[2].decode("utf-8"))
+    assert len(diag.get("roc_curve", [])) > 5
+    assert len(diag.get("threshold_sweep", [])) > 5
+
+    pareto = json.loads(dispatch_api_request("GET", "/api/pareto")[2].decode("utf-8"))
+    assert "pareto_frontier" in pareto
+    assert "all_candidates" in pareto
+
+
+def test_api_predict_rejects_invalid_customer():
+    bad_payload = {"age": 10, "job": "invalid_job"}
+    status, _, body = dispatch_api_request("POST", "/api/predict", json.dumps(bad_payload).encode("utf-8"))
+    assert status == 400
+    data = json.loads(body.decode("utf-8"))
+    assert "validation_errors" in data
+    assert len(data["validation_errors"]) > 0
 
 
 def test_api_predict_single():

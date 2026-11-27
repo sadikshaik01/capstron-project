@@ -6,47 +6,41 @@
   <title>Budget-Aware AutoML Orchestrator | KLCAP-2026-00160</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-primary: #0f172a;
-      --bg-secondary: #1e293b;
-      --bg-tertiary: #334155;
+      --bg-base: #090e1a;
+      --bg-surface: #111827;
+      --bg-elevated: #1e293b;
+      --bg-subtle: #0f172a;
+      --border: #273449;
+      --accent-blue: #3b82f6;
       --accent-indigo: #6366f1;
+      --accent-violet: #8b5cf6;
       --accent-cyan: #06b6d4;
-      --accent-emerald: #10b981;
-      --accent-amber: #f59e0b;
-      --accent-rose: #f43f5e;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
       --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
-      --border-color: #334155;
-      --card-bg: rgba(30, 41, 59, 0.85);
-      --card-hover: rgba(51, 65, 85, 0.85);
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 16px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-primary);
+      background: var(--bg-base);
       color: var(--text-main);
       display: flex;
       min-height: 100vh;
-      overflow-x: hidden;
+      line-height: 1.5;
     }
-
-    /* Sidebar Navigation */
     .sidebar {
-      width: 280px;
-      background-color: var(--bg-secondary);
-      border-right: 1px solid var(--border-color);
+      width: 276px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
@@ -56,1151 +50,480 @@
       overflow-y: auto;
       z-index: 100;
     }
-
     .brand-header {
-      padding: 24px 20px;
-      border-bottom: 1px solid var(--border-color);
+      padding: 20px 18px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(139,92,246,0.08));
     }
-
-    .brand-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .brand-title { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .brand-badge {
-      font-size: 0.65rem;
-      padding: 3px 6px;
-      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan));
-      border-radius: 4px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
+      font-size: 0.65rem; padding: 2px 7px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-violet));
+      color: #fff; font-weight: 600; letter-spacing: 0.4px;
     }
-
-    .brand-sub {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 6px;
-      line-height: 1.3;
-    }
-
-    .nav-list {
-      list-style: none;
-      padding: 16px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
+    .brand-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 6px; }
+    .nav-list { list-style: none; padding: 12px 10px; display: flex; flex-direction: column; gap: 3px; }
     .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 0.88rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+      border-radius: var(--radius-sm); color: var(--text-muted); font-size: 0.84rem;
+      font-weight: 500; cursor: pointer; transition: background 0.15s, color 0.15s;
     }
-
-    .nav-item:hover {
-      background-color: var(--card-hover);
-      color: #fff;
-    }
-
+    .nav-item:hover { background: rgba(59,130,246,0.1); color: var(--text-main); }
     .nav-item.active {
-      background: linear-gradient(90deg, rgba(99, 102, 241, 0.2), rgba(6, 182, 212, 0.1));
-      color: var(--accent-cyan);
-      border-left: 3px solid var(--accent-cyan);
-      font-weight: 600;
+      background: linear-gradient(90deg, rgba(59,130,246,0.22), rgba(139,92,246,0.10));
+      color: #fff; border-left: 3px solid var(--accent-blue); font-weight: 600;
     }
-
-    .nav-icon {
-      font-size: 1.1rem;
-      width: 20px;
-      text-align: center;
-    }
-
     .nav-badge {
-      margin-left: auto;
-      font-size: 0.7rem;
-      background: var(--bg-tertiary);
-      padding: 2px 6px;
-      border-radius: 10px;
-      color: var(--text-muted);
+      margin-left: auto; font-size: 0.68rem; padding: 2px 6px; border-radius: 999px;
+      background: var(--bg-elevated); color: var(--text-secondary);
     }
-
-    /* Main Content Area */
-    .main-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      height: 100vh;
-      overflow-y: auto;
-    }
-
+    .main-content { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow-y: auto; }
     .topbar {
-      padding: 16px 32px;
-      background: var(--bg-primary);
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 90;
+      padding: 14px 28px; background: rgba(17,24,39,0.92); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 90;
       backdrop-filter: blur(8px);
     }
-
-    .page-header-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .topbar-meta {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
+    .page-header-title { font-size: 1.2rem; font-weight: 700; }
+    .topbar-meta { display: flex; align-items: center; gap: 12px; }
     .status-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      border-radius: 20px;
-      color: var(--accent-emerald);
-      font-size: 0.78rem;
-      font-weight: 600;
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px;
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35);
+      border-radius: 999px; color: var(--emerald); font-size: 0.76rem; font-weight: 600;
     }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-emerald);
-      box-shadow: 0 0 8px var(--accent-emerald);
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
+    .content-body { padding: 26px 28px; flex: 1; max-width: 1440px; width: 100%; margin: 0 auto; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .page-intro {
+      background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(139,92,246,0.06));
+      border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 18px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     }
-
-    .content-body {
-      padding: 32px;
-      flex: 1;
+    .page-intro p { font-size: 0.86rem; color: var(--text-secondary); max-width: 860px; }
+    .info-tip {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem;
+      padding: 4px 10px; border-radius: 999px; background: rgba(99,102,241,0.16);
+      color: #c7d2fe; border: 1px solid rgba(99,102,241,0.35); cursor: help;
     }
-
-    .tab-pane {
-      display: none;
-      animation: fadeIn 0.25s ease-in-out;
-    }
-
-    .tab-pane.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* KPI Grid Cards */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
-      margin-bottom: 30px;
-    }
-
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 22px; }
     .kpi-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s, border-color 0.2s;
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 18px; box-shadow: var(--shadow-card);
     }
-
-    .kpi-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent-indigo);
-    }
-
-    .kpi-label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-
-    .kpi-value {
-      font-size: 1.8rem;
-      font-weight: 700;
-      color: #fff;
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .kpi-sub {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .kpi-badge {
-      display: inline-block;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.72rem;
-      font-weight: 600;
-    }
-
-    .kpi-badge.success {
-      background: rgba(16, 185, 129, 0.2);
-      color: var(--accent-emerald);
-    }
-
-    .kpi-badge.cyan {
-      background: rgba(6, 182, 212, 0.2);
-      color: var(--accent-cyan);
-    }
-
-    /* Cards & Panels */
+    .kpi-label { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+    .kpi-value { font-size: 1.6rem; font-weight: 700; color: #fff; }
+    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; }
     .panel {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      margin-bottom: 24px;
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 20px; margin-bottom: 22px; box-shadow: var(--shadow-card);
     }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    .panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .panel-title { font-size: 1.02rem; font-weight: 700; color: #fff; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
+    .chart-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 14px; display: flex; flex-direction: column; gap: 8px;
     }
-
-    .panel-title {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .chart-title { font-size: 0.88rem; font-weight: 600; color: #fff; }
+    .chart-caption { font-size: 0.77rem; color: var(--text-muted); }
+    .chart-wrap { position: relative; width: 100%; height: 270px; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .workflow-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px;
     }
-
-    /* Tables */
-    .table-container {
-      width: 100%;
-      overflow-x: auto;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
+    .wf-step {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px; font-size: 0.78rem;
     }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.85rem;
-    }
-
-    th {
-      background: var(--bg-secondary);
-      padding: 12px 16px;
-      font-weight: 600;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border-color);
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 12px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      color: var(--text-main);
-      white-space: nowrap;
-    }
-
-    tr:hover td {
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    /* Buttons & Form Controls */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: var(--radius-sm);
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      transition: all 0.2s;
-      text-decoration: none;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent-indigo), #4f46e5);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #4f46e5, #4338ca);
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
-    }
-
-    .btn-secondary {
-      background: var(--bg-tertiary);
-      color: #fff;
-    }
-
-    .btn-secondary:hover {
-      background: #475569;
-    }
-
-    .btn-emerald {
-      background: linear-gradient(135deg, var(--accent-emerald), #059669);
-      color: #fff;
-    }
-
-    .btn-emerald:hover {
-      background: linear-gradient(135deg, #059669, #047857);
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-label {
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
+    .wf-step strong { display: block; color: var(--accent-cyan); margin-bottom: 4px; }
+    .table-container { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); color: var(--text-muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    tr:hover td { background: rgba(59,130,246,0.06); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .form-label { display: block; font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 5px; font-weight: 500; }
     .form-control {
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      color: #fff;
-      font-size: 0.85rem;
-      outline: none;
-      transition: border-color 0.2s;
+      width: 100%; padding: 9px 12px; background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: #fff; font-size: 0.86rem;
     }
-
-    .form-control:focus {
-      border-color: var(--accent-cyan);
+    .form-control:focus { outline: none; border-color: var(--accent-blue); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: var(--radius-sm);
+      font-size: 0.84rem; font-weight: 600; border: none; cursor: pointer; text-decoration: none;
     }
-
-    /* Console / Logs */
+    .btn-primary { background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo)); color: #fff; }
+    .btn-emerald { background: linear-gradient(135deg, #059669, var(--emerald)); color: #fff; }
+    .btn-secondary { background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+    .badge-rf { background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.4); }
+    .badge-et { background: rgba(6,182,212,0.18); color: #67e8f9; border: 1px solid rgba(6,182,212,0.35); }
+    .badge-lr { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .badge-pass { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .badge-fail { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
     .terminal-box {
-      background: #090d16;
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 16px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      color: #38bdf8;
-      max-height: 250px;
-      overflow-y: auto;
-      line-height: 1.5;
+      background: #050811; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+      max-height: 280px; overflow-y: auto; color: #cbd5e1;
     }
-
-    .terminal-line {
-      margin-bottom: 4px;
-    }
-
-    /* Canvas Chart Container */
-    .chart-container {
-      position: relative;
-      height: 320px;
-      width: 100%;
-      background: var(--bg-secondary);
-      border-radius: var(--radius-sm);
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    canvas {
-      width: 100% !important;
-      height: 100% !important;
-    }
-
-    /* Tag badges */
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-    .badge-rf { background: rgba(99, 102, 241, 0.2); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.4); }
-    .badge-et { background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4); }
-    .badge-lr { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
-    .badge-pass { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-    .badge-fail { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
-
-    /* Rung Ladder Visualizer */
-    .rung-ladder {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 16px;
-    }
-
+    .terminal-line { padding: 2px 0; border-bottom: 1px dashed rgba(51,65,85,0.4); }
+    .rung-ladder { display: flex; flex-direction: column; gap: 10px; }
     .rung-step {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 14px 18px;
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px 16px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm);
     }
-
-    .rung-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--accent-cyan);
-      min-width: 100px;
-    }
-
-    .rung-bar-wrap {
-      flex: 1;
-      height: 10px;
-      background: var(--bg-tertiary);
-      border-radius: 5px;
-      overflow: hidden;
-    }
-
-    .rung-bar {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent-indigo), var(--accent-cyan));
-      border-radius: 5px;
-    }
-
-    .rung-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      min-width: 140px;
-      text-align: right;
+    .rung-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 600; color: var(--accent-cyan); min-width: 135px; }
+    .rung-bar-wrap { flex: 1; min-width: 140px; height: 10px; background: var(--bg-elevated); border-radius: 999px; overflow: hidden; }
+    .rung-bar { height: 100%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-violet)); }
+    .rung-meta { font-size: 0.8rem; color: var(--text-secondary); }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 0.8em; color: #93c5fd; }
+    @media (max-width: 980px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .main-content { height: auto; }
+      .grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-
-  <!-- Navigation Sidebar -->
   <aside class="sidebar">
     <div class="brand-header">
-      <div class="brand-title">
-        <span>AutoML Engine</span>
-        <span class="brand-badge">2.0</span>
-      </div>
-      <div class="brand-sub">KLCAP-2026-00160 â€¢ Budget-Aware Multi-Fidelity Framework</div>
+      <div class="brand-title"><span>AutoML Orchestrator</span><span class="brand-badge">KLCAP</span></div>
+      <div class="brand-sub">KLCAP-2026-00160 &bull; Budget-Aware Multi-Fidelity Platform</div>
     </div>
     <ul class="nav-list">
-      <li class="nav-item active" data-tab="tab-overview">
-        <span class="nav-icon">📊</span>
-        <span>1. Overview Dashboard</span>
-      </li>
-      <li class="nav-item" data-tab="tab-dataset">
-        <span class="nav-icon">📁</span>
-        <span>2. Dataset Management</span>
-      </li>
-      <li class="nav-item" data-tab="tab-config">
-        <span class="nav-icon">⚙️</span>
-        <span>3. Experiment Setup</span>
-      </li>
-      <li class="nav-item" data-tab="tab-live">
-        <span class="nav-icon">⏱️</span>
-        <span>4. Live Monitoring</span>
-        <span class="nav-badge" id="live-status-pill">IDLE</span>
-      </li>
-      <li class="nav-item" data-tab="tab-comparison">
-        <span class="nav-icon">⚖️</span>
-        <span>5. Model Comparison</span>
-      </li>
-      <li class="nav-item" data-tab="tab-multifidelity">
-        <span class="nav-icon">🪜</span>
-        <span>6. Multi-Fidelity Search</span>
-      </li>
-      <li class="nav-item" data-tab="tab-pareto">
-        <span class="nav-icon">🎯</span>
-        <span>7. Pareto Analysis</span>
-      </li>
-      <li class="nav-item" data-tab="tab-explainability">
-        <span class="nav-icon">🔍</span>
-        <span>8. Explainability</span>
-      </li>
-      <li class="nav-item" data-tab="tab-energy">
-        <span class="nav-icon">🌱</span>
-        <span>9. Carbon & Energy</span>
-      </li>
-      <li class="nav-item" data-tab="tab-history">
-        <span class="nav-icon">📜</span>
-        <span>10. Experiment History</span>
-      </li>
-      <li class="nav-item" data-tab="tab-prediction">
-        <span class="nav-icon">🚀</span>
-        <span>11. Live Prediction</span>
-      </li>
-      <li class="nav-item" data-tab="tab-reports">
-        <span class="nav-icon">📑</span>
-        <span>12. Reports & Exports</span>
-      </li>
+      <li class="nav-item active" data-tab="tab-overview"><span>1. Overview</span></li>
+      <li class="nav-item" data-tab="tab-dataset"><span>2. Dataset</span></li>
+      <li class="nav-item" data-tab="tab-config"><span>3. Experiment Configuration</span></li>
+      <li class="nav-item" data-tab="tab-run"><span>4. Run Experiment</span></li>
+      <li class="nav-item" data-tab="tab-live"><span>5. Live Monitoring</span><span class="nav-badge" id="live-status-pill">IDLE</span></li>
+      <li class="nav-item" data-tab="tab-multifidelity"><span>6. Multi-Fidelity Optimization</span></li>
+      <li class="nav-item" data-tab="tab-comparison"><span>7. Model Comparison</span></li>
+      <li class="nav-item" data-tab="tab-pareto"><span>8. Pareto Analysis</span></li>
+      <li class="nav-item" data-tab="tab-explainability"><span>9. Explainability</span></li>
+      <li class="nav-item" data-tab="tab-energy"><span>10. Energy &amp; Carbon Analysis</span></li>
+      <li class="nav-item" data-tab="tab-prediction"><span>11. Prediction Demo</span></li>
+      <li class="nav-item" data-tab="tab-results"><span>12. Final Results &amp; Evaluation</span></li>
+      <li class="nav-item" data-tab="tab-testing"><span>13. Testing Guide</span></li>
+      <li class="nav-item" data-tab="tab-guide"><span>14. Project Guide</span></li>
     </ul>
   </aside>
 
-  <!-- Main Content Area -->
   <main class="main-content">
     <header class="topbar">
-      <div class="page-header-title" id="topbar-title">1. Overview Dashboard</div>
+      <div class="page-header-title" id="topbar-title">1. Overview</div>
       <div class="topbar-meta">
-        <div class="status-pill">
-          <div class="status-dot"></div>
-          <span id="system-status-text">SYSTEM OPERATIONAL</span>
-        </div>
-        <button class="btn btn-secondary" onclick="refreshDashboard()" style="padding: 6px 12px; font-size: 0.78rem;">
-          🔄 Refresh
-        </button>
+        <div class="status-pill"><span class="status-dot"></span><span id="system-status-text">SYSTEM OPERATIONAL</span></div>
+        <button class="btn btn-secondary" onclick="refreshDashboard()" style="padding:6px 12px;font-size:0.78rem;">Refresh Data</button>
       </div>
     </header>
 
     <div class="content-body">
 
-      <!-- TAB 1: OVERVIEW DASHBOARD -->
+      <!-- 1. OVERVIEW -->
       <section id="tab-overview" class="tab-pane active">
+        <div class="page-intro">
+          <p><strong>Budget-Aware AutoML Orchestrator with Multi-Fidelity Search and Carbon-Normalised Model Selection.</strong> Automatically searches ML models under a strict time budget, prunes weak candidates early, and explains the selected trade-off.</p>
+          <span class="info-tip" title="AutoML automatically tests candidate models and hyperparameters without manual trial-and-error.">? What is AutoML</span>
+        </div>
         <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Best Test ROC-AUC</div>
-            <div class="kpi-value" id="kpi-roc-auc">0.8060</div>
-            <div class="kpi-sub"><span class="kpi-badge success">+0.007</span> vs Random Guess</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Optimal-Threshold F1</div>
-            <div class="kpi-value" id="kpi-f1">0.4899</div>
-            <div class="kpi-sub"><span class="kpi-badge success">+99.2%</span> Recall at th=0.2591</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Multi-Fidelity Speedup</div>
-            <div class="kpi-value" id="kpi-speedup">4.17×</div>
-            <div class="kpi-sub"><span class="kpi-badge cyan">28.8s</span> vs 120s baseline</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Energy Reduction</div>
-            <div class="kpi-value" id="kpi-energy">-75.7%</div>
-            <div class="kpi-sub">Early stopping pruned unpromising models</div>
-          </div>
+          <div class="kpi-card"><div class="kpi-label">Latest O3 Selected Model</div><div class="kpi-value" id="ov-model">--</div><div class="kpi-sub" id="ov-exp-id">Loading...</div></div>
+          <div class="kpi-card"><div class="kpi-label">Latest O3 Test ROC-AUC</div><div class="kpi-value" id="ov-roc">--</div><div class="kpi-sub" id="ov-acc">Accuracy: --</div></div>
+          <div class="kpi-card"><div class="kpi-label">O3 Search Runtime</div><div class="kpi-value" id="ov-runtime">--</div><div class="kpi-sub" id="ov-speedup">Speedup vs O2: --</div></div>
+          <div class="kpi-card"><div class="kpi-label">Evaluations / Pruned / Finalists</div><div class="kpi-value" id="ov-evals">--</div><div class="kpi-sub" id="ov-promoted">Promoted: --</div></div>
+          <div class="kpi-card"><div class="kpi-label">Energy Proxy (TDP Est.)</div><div class="kpi-value" id="ov-energy">--</div><div class="kpi-sub" id="ov-carbon">Carbon Proxy: --</div></div>
         </div>
-
         <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">⭐ System Specifications & Acceptance Overview</div>
-            <span class="badge badge-rf">KL University Capstone KLCAP-2026-00160</span>
-          </div>
-          <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px;">
-            This framework implements a budget-aware, multi-fidelity AutoML architecture with Successive Halving early stopping,
-            constrained Pareto multi-objective selection, transparent energy accounting, and validation-optimized thresholding.
-            Tested on <strong>45,211</strong> instances of the UCI Bank Marketing benchmark with zero target leakage.
-          </p>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-            <div style="background: var(--bg-primary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-weight: 600; color: var(--accent-cyan); margin-bottom: 6px;">O1: Preprocessing & Leakage</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);">Strict exclusion of <code>duration</code> (avoids unrealistic >0.93 AUC). Deterministic 64/16/20 stratified split.</div>
-            </div>
-            <div style="background: var(--bg-primary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-weight: 600; color: var(--accent-indigo); margin-bottom: 6px;">O2: FLAML Baseline (Reference)</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);">Empirical evaluation at 60s, 120s, and 300s search budgets. Evaluates search regret and calibration.</div>
-            </div>
-            <div style="background: var(--bg-primary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-weight: 600; color: var(--accent-emerald); margin-bottom: 6px;">O3: Multi-Fidelity & Pareto</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);">Successive Halving with 4 rungs (12.5%, 25%, 50%, 100%). Non-dominated Pareto frontier extraction & knee selection.</div>
-            </div>
+          <div class="panel-header"><div class="panel-title">End-to-End Pipeline Status</div><span class="badge badge-rf" id="ov-dataset-badge">Dataset: UCI Bank Marketing</span></div>
+          <div class="workflow-strip" id="ov-workflow-strip">
+            <div class="wf-step"><strong>1. Dataset</strong><span id="wf-ds">45,211 rows loaded</span></div>
+            <div class="wf-step"><strong>2. Preprocessing</strong><span>Excludes duration &rarr; 50 cols</span></div>
+            <div class="wf-step"><strong>3. Candidates</strong><span id="wf-cands">rf, extra_tree, lrl1, lrl2</span></div>
+            <div class="wf-step"><strong>4. Multi-Fidelity</strong><span id="wf-mf">Successive Halving</span></div>
+            <div class="wf-step"><strong>5. Pareto Select</strong><span id="wf-pareto">Constrained knee-point</span></div>
+            <div class="wf-step"><strong>6. Explainability</strong><span id="wf-exp">Perm. imp. &amp; threshold</span></div>
+            <div class="wf-step"><strong>7. Final Results</strong><span id="wf-res">Held-out test verified</span></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: DATASET MANAGEMENT -->
+      <!-- 2. DATASET -->
       <section id="tab-dataset" class="tab-pane">
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">📁 UCI Bank Marketing Benchmark Dataset</div>
-            <span class="badge badge-rf">Primary Benchmark</span>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
-            <div style="background: var(--bg-primary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.75rem; color: var(--text-muted);">Total Instances</div>
-              <div style="font-size: 1.4rem; font-weight: 700; color: #fff;">45,211</div>
-            </div>
-            <div style="background: var(--bg-primary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.75rem; color: var(--text-muted);">Pre-contact Features</div>
-              <div style="font-size: 1.4rem; font-weight: 700; color: #fff;">15 Features</div>
-            </div>
-            <div style="background: var(--bg-primary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.75rem; color: var(--text-muted);">Target Imbalance</div>
-              <div style="font-size: 1.4rem; font-weight: 700; color: var(--accent-amber);">11.7% Positive</div>
-            </div>
-            <div style="background: var(--bg-primary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.75rem; color: var(--text-muted);">Duration Exclusion</div>
-              <div style="font-size: 1.4rem; font-weight: 700; color: var(--accent-rose);">EXCLUDED (Leakage)</div>
-            </div>
-          </div>
-
-          <div style="margin-bottom: 20px;">
-            <div style="font-size: 0.95rem; font-weight: 600; margin-bottom: 10px;">Dataset Preview (First 10 Rows)</div>
-            <div class="table-container">
-              <table id="dataset-preview-table">
-                <thead>
-                  <tr>
-                    <th>Age</th><th>Job</th><th>Marital</th><th>Education</th><th>Default</th><th>Balance</th>
-                    <th>Housing</th><th>Loan</th><th>Contact</th><th>Day</th><th>Month</th><th>Campaign</th><th>y (Target)</th>
-                  </tr>
-                </thead>
-                <tbody id="dataset-preview-tbody">
-                  <tr><td colspan="13" style="text-align: center; color: var(--text-muted);">Loading dataset preview...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+        <div class="page-intro">
+          <p><strong>Dataset Governance &amp; Leakage Prevention:</strong> Uses UCI Bank Marketing (<code>bank/bank-full.csv</code>). Post-call <code>duration</code> is strictly excluded so the model only uses information available before calling the customer.</p>
+          <span class="info-tip" title="Data leakage occurs when future information (like call duration) sneaks into training features.">? Why exclude duration</span>
         </div>
-      </section>
-
-      <!-- TAB 3: EXPERIMENT CONFIGURATION -->
-      <section id="tab-config" class="tab-pane">
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">⚙️ Launch Controlled AutoML Experiment</div>
-          </div>
-          <form id="experiment-form" onsubmit="event.preventDefault(); launchExperiment();">
-            <div class="form-grid">
-              <div class="form-group">
-                <label class="form-label">Algorithm Paradigm</label>
-                <select class="form-control" id="exp-task-type">
-                  <option value="multifidelity">O3: Multi-Fidelity Successive Halving (Proposed)</option>
-                  <option value="baseline">O2: FLAML Reference Baseline (Reference)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Wall-Clock Budget (Seconds)</label>
-                <input type="number" class="form-control" id="exp-budget" value="60" min="10" max="600">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Random Seed</label>
-                <input type="number" class="form-control" id="exp-seed" value="42">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Initial Candidate Pool (O3)</label>
-                <input type="number" class="form-control" id="exp-candidates" value="12" min="4" max="32">
-              </div>
-            </div>
-
-            <div class="form-grid">
-              <div class="form-group">
-                <label class="form-label">Fidelity Progression Rungs</label>
-                <input type="text" class="form-control" value="12.5% -> 25% -> 50% -> 100%" disabled>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Halving Rate (&eta;)</label>
-                <input type="number" class="form-control" value="2.0" disabled>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Model Family Search Space</label>
-                <input type="text" class="form-control" value="Random Forest, Extra Trees, Logistic Reg" disabled>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Pareto Selection Strategy</label>
-                <select class="form-control" id="exp-strategy">
-                  <option value="knee_point">Knee-Point (Utopian Balance)</option>
-                  <option value="best_quality">Best Quality (Max ROC-AUC)</option>
-                  <option value="lowest_cost">Lowest Runtime/Cost</option>
-                </select>
-              </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary" id="btn-launch-exp">
-              ▶️ Launch Experiment in Background
-            </button>
-          </form>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Total Records</div><div class="kpi-value" id="ds-total-instances">--</div><div class="kpi-sub">17 raw columns</div></div>
+          <div class="kpi-card"><div class="kpi-label">Features Used</div><div class="kpi-value" id="ds-total-features">--</div><div class="kpi-sub">One-hot encoded on train only</div></div>
+          <div class="kpi-card"><div class="kpi-label">Target Class Balance</div><div class="kpi-value" id="ds-positive-ratio">--</div><div class="kpi-sub">Target: y in {no, yes}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Stratified Partitions</div><div class="kpi-value" id="ds-splits">64 / 16 / 20</div><div class="kpi-sub" id="ds-excluded">Excluded: duration</div></div>
         </div>
-      </section>
-
-      <!-- TAB 4: LIVE MONITORING -->
-      <section id="tab-live" class="tab-pane">
         <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">⏱️ Live Execution Monitor</div>
-            <span class="status-pill" id="live-run-indicator">
-              <span class="status-dot"></span>
-              <span id="live-run-state">IDLE</span>
-            </span>
-          </div>
-
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px;">
-            <div style="background: var(--bg-primary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.75rem; color: var(--text-muted);">Elapsed Time</div>
-              <div style="font-size: 1.4rem; font-weight: 700; color: #fff;" id="live-elapsed">0.0s</div>
-            </div>
-            <div style="background: var(--bg-primary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.75rem; color: var(--text-muted);">Allocated Budget</div>
-              <div style="font-size: 1.4rem; font-weight: 700; color: #fff;" id="live-budget">60.0s</div>
-            </div>
-            <div style="background: var(--bg-primary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.75rem; color: var(--text-muted);">Completed Evaluations</div>
-              <div style="font-size: 1.4rem; font-weight: 700; color: var(--accent-cyan);" id="live-evals">0</div>
-            </div>
-            <div style="background: var(--bg-primary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.75rem; color: var(--text-muted);">Current Best Score</div>
-              <div style="font-size: 1.4rem; font-weight: 700; color: var(--accent-emerald);" id="live-best-score">N/A</div>
-            </div>
-          </div>
-
-          <div style="margin-bottom: 16px;">
-            <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 8px;">Execution Event Logs</div>
-            <div class="terminal-box" id="live-log-box">
-              <div class="terminal-line">[System] Engine initialized and ready to execute background experiments.</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 5: MODEL COMPARISON -->
-      <section id="tab-comparison" class="tab-pane">
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">⚖️ Comprehensive Model Comparison Table</div>
-            <button class="btn btn-secondary" onclick="exportSummaryCsv()" style="font-size: 0.8rem;">
-              📥 Export CSV
-            </button>
-          </div>
+          <div class="panel-header"><div class="panel-title">Dataset Preview (First 8 Records)</div></div>
           <div class="table-container">
             <table>
-              <thead>
-                <tr>
-                  <th>Experiment ID</th>
-                  <th>Method</th>
-                  <th>Budget</th>
-                  <th>Runtime</th>
-                  <th>Model</th>
-                  <th>Test ROC-AUC</th>
-                  <th>Default F1</th>
-                  <th>Tuned F1</th>
-                  <th>Calibration (ECE)</th>
-                  <th>Memory (MB)</th>
-                  <th>Energy (J Proxy)</th>
-                </tr>
-              </thead>
-              <tbody id="comparison-tbody">
-                <tr><td colspan="11" style="text-align: center; color: var(--text-muted);">Loading comparison data...</td></tr>
-              </tbody>
+              <thead><tr><th>Age</th><th>Job</th><th>Marital</th><th>Education</th><th>Default</th><th>Balance</th><th>Housing</th><th>Loan</th><th>Contact</th><th>Day</th><th>Month</th><th>Campaign</th><th>y</th></tr></thead>
+              <tbody id="dataset-preview-tbody"><tr><td colspan="13">Loading dataset preview...</td></tr></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 6: MULTI-FIDELITY OPTIMIZATION -->
+      <!-- 3. EXPERIMENT CONFIGURATION -->
+      <section id="tab-config" class="tab-pane">
+        <div class="page-intro">
+          <p><strong>Configure Search Budget &amp; Selection Policy:</strong> Set the wall-clock time limit, random seed, candidate pool size, Pareto strategy, and cost metric before launching.</p>
+          <span class="info-tip" title="Budget-aware search stops safely before exceeding your chosen wall-clock limit.">? Budget Control</span>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Experiment Parameters</div></div>
+          <div class="form-grid">
+            <div><label class="form-label">Algorithm Paradigm</label><select class="form-control" id="exp-task-type"><option value="multifidelity">O3: Multi-Fidelity Successive Halving (Proposed)</option><option value="baseline">O2: FLAML Reference Baseline</option></select></div>
+            <div><label class="form-label">Wall-Clock Budget (Seconds)</label><input type="number" class="form-control" id="exp-budget" value="60" min="10" max="600"></div>
+            <div><label class="form-label">Random Seed</label><input type="number" class="form-control" id="exp-seed" value="42"></div>
+            <div><label class="form-label">Initial Candidate Pool (O3)</label><input type="number" class="form-control" id="exp-candidates" value="12" min="4" max="32"></div>
+            <div><label class="form-label">Pareto Selection Strategy</label><select class="form-control" id="exp-strategy"><option value="knee_point">Knee-Point (Balanced Trade-off)</option><option value="best_quality">Best Quality (Max ROC-AUC)</option><option value="lowest_cost">Lowest Cost</option></select></div>
+            <div><label class="form-label">Pareto Cost Metric</label><select class="form-control" id="exp-cost-metric"><option value="carbon_proxy_grams">Carbon-Normalised (gCO2 Proxy)</option><option value="energy_proxy_joules">Energy Proxy (Joules TDP)</option><option value="wall_clock_seconds">Wall-Clock Runtime (Seconds)</option></select></div>
+          </div>
+          <button class="btn btn-secondary" onclick="document.querySelector('[data-tab=\'tab-run\']').click(); syncRunPreview();">Review &amp; Proceed to Run &rarr;</button>
+        </div>
+      </section>
+
+      <!-- 4. RUN EXPERIMENT -->
+      <section id="tab-run" class="tab-pane">
+        <div class="page-intro">
+          <p><strong>Launch Real Backend AutoML Execution:</strong> Triggers the actual Python training, Successive Halving, Pareto selection, and SQLite persistence pipeline in a background thread.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Ready to Execute</div></div>
+          <p id="run-config-summary" style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:16px;">Using current configuration from Tab 3 (O3 Multi-Fidelity, 60s budget, seed 42, 12 candidates).</p>
+          <div id="exp-launch-feedback" style="margin-bottom:12px;font-size:0.86rem;"></div>
+          <button class="btn btn-primary" id="btn-launch-exp" onclick="launchExperiment()">Launch Experiment in Background</button>
+        </div>
+      </section>
+
+      <!-- 5. LIVE MONITORING -->
+      <section id="tab-live" class="tab-pane">
+        <div class="page-intro">
+          <p><strong>Real-Time Execution Telemetry:</strong> Polls <code>/api/experiments/active</code> every 1.5 seconds for genuine rung, candidate, and budget updates.</p>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Status</div><div class="kpi-value" id="live-run-state">IDLE</div><div class="kpi-sub" id="live-current-cand">Current candidate: -</div></div>
+          <div class="kpi-card"><div class="kpi-label">Elapsed / Remaining</div><div class="kpi-value"><span id="live-elapsed">0.0s</span></div><div class="kpi-sub">Budget: <span id="live-budget">60.0s</span> | Left: <span id="live-remaining">--</span></div></div>
+          <div class="kpi-card"><div class="kpi-label">Rung &amp; Evaluations</div><div class="kpi-value">Rung <span id="live-rung">0</span></div><div class="kpi-sub"><span id="live-evals">0</span> evals | <span id="live-stopped">0</span> pruned early</div></div>
+          <div class="kpi-card"><div class="kpi-label">Best Validation ROC-AUC</div><div class="kpi-value" id="live-best-score">N/A</div><div class="kpi-sub">Updated after each evaluation</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Live Execution Log</div></div>
+          <div class="terminal-box" id="live-log-box"><div class="terminal-line">[System] Ready. Launch an experiment from Tab 4 to monitor live progress.</div></div>
+        </div>
+      </section>
+
+      <!-- 6. MULTI-FIDELITY OPTIMIZATION -->
       <section id="tab-multifidelity" class="tab-pane">
+        <div class="page-intro">
+          <p><strong>Successive Halving Progression:</strong> Evaluates many candidates cheaply on 12.5% of training data, then promotes only the top performers to 25%, 50%, and 100% data.</p>
+          <span class="info-tip" title="Multi-fidelity means testing models on smaller data subsets first before investing full compute.">? What is Multi-Fidelity</span>
+        </div>
         <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">🪜 Successive Halving Multi-Fidelity Ladder</div>
-            <span class="badge badge-rf">&eta; = 2.0 Early Stopping</span>
-          </div>
-          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">
-            Successive Halving evaluates candidate models on increasing subsets of data, eliminating unpromising
-            configurations before they consume expensive high-fidelity compute time.
-          </p>
-          <div class="rung-ladder">
-            <div class="rung-step">
-              <div class="rung-tag">Rung 0 (12.5% Data)</div>
-              <div class="rung-bar-wrap"><div class="rung-bar" style="width: 100%;"></div></div>
-              <div class="rung-meta"><strong>12 Candidates</strong> &rarr; 6 Terminated Early</div>
-            </div>
-            <div class="rung-step">
-              <div class="rung-tag">Rung 1 (25% Data)</div>
-              <div class="rung-bar-wrap"><div class="rung-bar" style="width: 50%;"></div></div>
-              <div class="rung-meta"><strong>6 Candidates</strong> &rarr; 3 Terminated Early</div>
-            </div>
-            <div class="rung-step">
-              <div class="rung-tag">Rung 2 (50% Data)</div>
-              <div class="rung-bar-wrap"><div class="rung-bar" style="width: 25%;"></div></div>
-              <div class="rung-meta"><strong>3 Candidates</strong> &rarr; 2 Terminated Early</div>
-            </div>
-            <div class="rung-step">
-              <div class="rung-tag">Rung 3 (100% Data)</div>
-              <div class="rung-bar-wrap"><div class="rung-bar" style="width: 12.5%;"></div></div>
-              <div class="rung-meta"><strong>1 Finalist</strong> &rarr; Evaluated on Test</div>
-            </div>
+          <div class="panel-header"><div class="panel-title">Rung-by-Rung Progression Ladder</div><span class="badge badge-rf" id="mf-exp-badge">Loading...</span></div>
+          <div class="rung-ladder" id="mf-rung-ladder"><div>Loading rung data...</div></div>
+        </div>
+        <div class="panel">
+          <div class="chart-box">
+            <div class="chart-title">Chart B: Multi-Fidelity Search Progress (Evaluated vs Promoted vs Pruned)</div>
+            <div class="chart-wrap"><canvas id="chart-mf-progress"></canvas></div>
+            <div class="chart-caption" id="cap-mf-progress">Source: /api/multifidelity (search_history.json)</div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 7: PARETO ANALYSIS -->
+      <!-- 7. MODEL COMPARISON -->
+      <section id="tab-comparison" class="tab-pane">
+        <div class="page-intro">
+          <p><strong>Model &amp; Run Comparison:</strong> Compares full-fidelity finalists from the latest O3 run alongside all historical O2 and O3 experiments stored in SQLite.</p>
+        </div>
+        <div class="grid-2">
+          <div class="chart-box">
+            <div class="chart-title">Chart A: Full-Fidelity Candidate Performance (Validation ROC-AUC)</div>
+            <div class="chart-wrap"><canvas id="chart-model-perf"></canvas></div>
+            <div class="chart-caption">Green bar highlights the selected candidate. Source: /api/charts/diagnostics</div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title">Chart C: Model Quality vs Execution Runtime</div>
+            <div class="chart-wrap"><canvas id="chart-perf-runtime"></canvas></div>
+            <div class="chart-caption">Shows O3 finalists vs O2 reference runtime. Source: /api/charts/diagnostics</div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:20px;">
+          <div class="panel-header"><div class="panel-title">Chart J / Historical Runs Table</div><a href="/api/reports/export?format=csv" class="btn btn-secondary" style="font-size:0.78rem;">Export CSV</a></div>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Experiment ID</th><th>Method</th><th>Budget</th><th>Runtime</th><th>Model</th><th>Test ROC-AUC</th><th>Default F1</th><th>Tuned F1</th><th>ECE</th><th>Energy (J Proxy)</th></tr></thead>
+              <tbody id="comparison-tbody"><tr><td colspan="10">Loading comparison table...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. PARETO ANALYSIS -->
       <section id="tab-pareto" class="tab-pane">
+        <div class="page-intro">
+          <p><strong>Constrained Pareto Selection:</strong> Balances prediction quality (ROC-AUC) against resource cost without sacrificing minimum quality constraints.</p>
+          <span class="info-tip" title="A Pareto-optimal model is not beaten by any other model in both quality and cost simultaneously.">? What is a Pareto Front</span>
+        </div>
         <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">🎯 Constrained Pareto Trade-Off Analysis</div>
-            <span class="badge badge-rf">Quality vs. Cost Frontier</span>
-          </div>
-          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">
-            The framework extracts non-dominated models that offer the optimal trade-off between predictive accuracy (ROC-AUC)
-            and computational budget (latency & energy), selecting the balanced knee point.
-          </p>
-          <div class="chart-container" style="height: 380px;">
-            <canvas id="pareto-chart"></canvas>
-          </div>
-          <div style="margin-top: 16px; padding: 14px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color);" id="pareto-rationale-box">
-            <strong style="color: var(--accent-cyan);">Selection Rationale:</strong>
-            <span id="pareto-rationale-text" style="color: var(--text-muted); font-size: 0.85rem;">
-              Loading selection rationale...
-            </span>
+          <div class="chart-box">
+            <div class="chart-title">Chart D: Pareto Front (Validation ROC-AUC vs Cost Metric)</div>
+            <div class="chart-wrap" style="height:340px;"><canvas id="pareto-chart"></canvas></div>
+            <div class="chart-caption" id="pareto-rationale-text">Loading selection rationale...</div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 8: EXPLAINABILITY -->
+      <!-- 9. EXPLAINABILITY -->
       <section id="tab-explainability" class="tab-pane">
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">🔍 Model Explainability & Threshold Assurance</div>
+        <div class="page-intro">
+          <p><strong>Explainability, Diagnostics &amp; Threshold Recovery:</strong> Explains which features drive predictions, why the decision threshold was tuned on validation data, and how well probabilities are calibrated.</p>
+          <span class="info-tip" title="ROC-AUC (0.5 to 1.0) measures how well the model ranks positive vs negative customers.">? What is ROC-AUC</span>
+        </div>
+        <div class="grid-2">
+          <div class="chart-box"><div class="chart-title">Chart G: Permutation Feature Importance (Validation)</div><div class="chart-wrap"><canvas id="importance-chart"></canvas></div><div class="chart-caption">Mean ROC-AUC drop when each feature is shuffled. Source: /api/explainability</div></div>
+          <div class="chart-box"><div class="chart-title">Chart E: Held-Out Test ROC Curve</div><div class="chart-wrap"><canvas id="chart-roc"></canvas></div><div class="chart-caption" id="cap-roc">True Positive Rate vs False Positive Rate. Source: /api/charts/diagnostics</div></div>
+          <div class="chart-box"><div class="chart-title">Chart K: Decision Threshold Sweep (Precision / Recall / F1)</div><div class="chart-wrap"><canvas id="chart-threshold"></canvas></div><div class="chart-caption" id="cap-threshold">Vertical line marks validation-optimal threshold.</div></div>
+          <div class="chart-box"><div class="chart-title">Chart L: Probability Calibration Curve (Reliability)</div><div class="chart-wrap"><canvas id="chart-calibration"></canvas></div><div class="chart-caption" id="cap-calibration">Compares predicted probability vs observed positive rate (ECE).</div></div>
+        </div>
+        <div class="grid-2" style="margin-top:20px;">
+          <div class="chart-box">
+            <div class="chart-title">Chart F: Confusion Matrix (Default 0.50 vs Tuned Threshold)</div>
+            <div id="confusion-matrix-box" style="font-size:0.84rem;color:var(--text-secondary);">Loading confusion matrix...</div>
           </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px;">
-            <div>
-              <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 12px;">Global Permutation Feature Importance</div>
-              <div class="chart-container" style="height: 300px;">
-                <canvas id="importance-chart"></canvas>
-              </div>
-            </div>
-            <div>
-              <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 12px;">Decision Threshold Optimization (F1 Recovery)</div>
-              <div style="background: var(--bg-primary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); font-size: 0.85rem;">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                  <span style="color: var(--text-muted);">Default Threshold (0.50):</span>
-                  <span style="font-weight: 600;">Recall: 23.8% | Precision: 64.9% | F1: 0.3486</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; color: var(--accent-emerald);">
-                  <span>Validation-Tuned (0.2591):</span>
-                  <span style="font-weight: 600;">Recall: 47.4% | Precision: 47.9% | F1: 0.4767</span>
-                </div>
-                <div style="margin-top: 12px; font-size: 0.78rem; color: var(--text-muted); line-height: 1.4;">
-                  ✨ Resolves telemarketing positive recall collapse without test partition leakage.
-                </div>
-              </div>
-
-              <div style="font-weight: 600; font-size: 0.95rem; margin: 20px 0 10px;">Demographic Condition Slices (Age Bracket)</div>
-              <div class="table-container">
-                <table>
-                  <thead>
-                    <tr><th>Age Bracket</th><th>Count</th><th>Positive %</th><th>Accuracy</th><th>Recall</th><th>ROC-AUC</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>&lt;30 years</td><td>1,032</td><td>23.8%</td><td>88.5%</td><td>43.9%</td><td>0.8124</td></tr>
-                    <tr><td>30-50 years</td><td>6,140</td><td>9.2%</td><td>90.1%</td><td>48.0%</td><td>0.7915</td></tr>
-                    <tr><td>&gt;50 years</td><td>1,871</td><td>13.4%</td><td>88.8%</td><td>50.4%</td><td>0.8042</td></tr>
-                  </tbody>
-                </table>
-              </div>
+          <div class="chart-box">
+            <div class="chart-title">Demographic Condition Slices (Age Bracket)</div>
+            <div class="table-container">
+              <table><thead><tr><th>Bracket</th><th>Count</th><th>Pos %</th><th>Accuracy</th><th>Recall</th><th>ROC-AUC</th></tr></thead><tbody id="explain-slices-tbody"><tr><td colspan="6">Loading...</td></tr></tbody></table>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 9: ENERGY & CARBON -->
+      <!-- 10. ENERGY & CARBON -->
       <section id="tab-energy" class="tab-pane">
+        <div class="page-intro">
+          <p><strong>Energy &amp; Carbon Telemetry (Honest Proxy Reporting):</strong> On Windows AMD64, hardware RAPL/IPMI sensors are unsupported, so energy and carbon are reported strictly as transparent <strong>TDP linear proxy estimates</strong>.</p>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">O3 Selected Energy (TDP Proxy)</div><div class="kpi-value" id="tel-o3-energy">--</div><div class="kpi-sub" id="tel-o3-energy-sub">is_measured = false</div></div>
+          <div class="kpi-card"><div class="kpi-label">O3 Carbon Estimate (Proxy)</div><div class="kpi-value" id="tel-o3-carbon">--</div><div class="kpi-sub" id="tel-o3-carbon-sub">Loading...</div></div>
+          <div class="kpi-card"><div class="kpi-label">O2 Baseline Energy</div><div class="kpi-value" id="tel-o2-energy">--</div><div class="kpi-sub" id="tel-o2-energy-sub">Hardware unsupported</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="chart-box"><div class="chart-title">Chart H: Candidate Energy Proxy Comparison (Joules, Est.)</div><div class="chart-wrap"><canvas id="chart-energy"></canvas></div><div class="chart-caption">TDP proxy estimates only; not directly measured hardware energy.</div></div>
+          <div class="chart-box"><div class="chart-title">Chart I: Candidate Carbon Proxy Comparison (gCO2, Est.)</div><div class="chart-wrap"><canvas id="chart-carbon"></canvas></div><div class="chart-caption" id="cap-carbon">Derived using declared grid carbon intensity factor.</div></div>
+        </div>
+        <div class="panel" style="margin-top:20px;"><div class="panel-header"><div class="panel-title">Proxy Formula &amp; Hardware Limitations</div></div><p id="tel-methodology-note" style="font-size:0.84rem;color:var(--text-secondary);">Loading...</p></div>
+      </section>
+
+      <!-- 11. PREDICTION DEMO -->
+      <section id="tab-prediction" class="tab-pane">
+        <div class="page-intro"><p><strong>Live Customer Inference Demo:</strong> Validates all 15 customer fields, scores using the latest saved O3 model bundle, and shows local feature sensitivities.</p></div>
         <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">🌱 Carbon-Normalised Model Selection & Telemetry</div>
-            <span class="badge badge-rf">Transparent TDP Proxy</span>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 24px;">
-            <div style="background: var(--bg-primary); padding: 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Energy Proxy (O3 Accepted Path)</div>
-              <div style="font-size: 1.8rem; font-weight: 700; color: var(--accent-emerald);">189.2 J</div>
-              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">vs. 780.4 J for 120s baseline (-75.7%)</div>
+          <form onsubmit="event.preventDefault(); scoreCustomer();">
+            <div class="form-grid">
+              <div><label class="form-label">Age</label><input type="number" class="form-control" id="pred-age" value="42"></div>
+              <div><label class="form-label">Job</label><select class="form-control" id="pred-job"><option value="management">management</option><option value="admin.">admin.</option><option value="blue-collar">blue-collar</option><option value="technician">technician</option><option value="services">services</option><option value="retired">retired</option><option value="student">student</option><option value="unknown">unknown</option></select></div>
+              <div><label class="form-label">Marital</label><select class="form-control" id="pred-marital"><option value="married">married</option><option value="single">single</option><option value="divorced">divorced</option></select></div>
+              <div><label class="form-label">Education</label><select class="form-control" id="pred-education"><option value="tertiary">tertiary</option><option value="secondary">secondary</option><option value="primary">primary</option><option value="unknown">unknown</option></select></div>
+              <div><label class="form-label">Default</label><select class="form-control" id="pred-default"><option value="no">no</option><option value="yes">yes</option></select></div>
+              <div><label class="form-label">Balance (EUR)</label><input type="number" class="form-control" id="pred-balance" value="3000"></div>
+              <div><label class="form-label">Housing Loan</label><select class="form-control" id="pred-housing"><option value="yes">yes</option><option value="no">no</option></select></div>
+              <div><label class="form-label">Personal Loan</label><select class="form-control" id="pred-loan"><option value="no">no</option><option value="yes">yes</option></select></div>
+              <div><label class="form-label">Contact</label><select class="form-control" id="pred-contact"><option value="cellular">cellular</option><option value="telephone">telephone</option><option value="unknown">unknown</option></select></div>
+              <div><label class="form-label">Day</label><input type="number" class="form-control" id="pred-day" value="10" min="1" max="31"></div>
+              <div><label class="form-label">Month</label><select class="form-control" id="pred-month"><option value="jun">jun</option><option value="may">may</option><option value="jul">jul</option><option value="aug">aug</option><option value="apr">apr</option><option value="nov">nov</option><option value="oct">oct</option><option value="sep">sep</option><option value="mar">mar</option><option value="dec">dec</option><option value="jan">jan</option><option value="feb">feb</option></select></div>
+              <div><label class="form-label">Campaign</label><input type="number" class="form-control" id="pred-campaign" value="2" min="1"></div>
+              <div><label class="form-label">Pdays (-1 if new)</label><input type="number" class="form-control" id="pred-pdays" value="-1"></div>
+              <div><label class="form-label">Previous</label><input type="number" class="form-control" id="pred-previous" value="0" min="0"></div>
+              <div><label class="form-label">Poutcome</label><select class="form-control" id="pred-poutcome"><option value="unknown">unknown</option><option value="failure">failure</option><option value="success">success</option><option value="other">other</option></select></div>
             </div>
-            <div style="background: var(--bg-primary); padding: 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Carbon Emissions Estimate</div>
-              <div style="font-size: 1.8rem; font-weight: 700; color: var(--accent-cyan);">0.0249 gCO₂</div>
-              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">Based on 475 gCO₂/kWh grid intensity factor</div>
+            <button type="submit" class="btn btn-emerald">Run Customer Prediction</button>
+          </form>
+          <div id="prediction-result" style="display:none;margin-top:20px;padding:16px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius-sm);">
+            <div style="display:flex;justify-content:space-between;margin-bottom:12px;"><strong>Inference Output</strong><span class="badge badge-rf" id="pred-latency-badge">--</span></div>
+            <div class="kpi-grid" style="margin-bottom:12px;">
+              <div><div class="kpi-label">P(Subscribe = YES)</div><div class="kpi-value" id="pred-prob-val">--</div></div>
+              <div><div class="kpi-label">Decision @ 0.50</div><div class="kpi-value" id="pred-dec-default">--</div></div>
+              <div><div class="kpi-label" id="pred-optimal-th-label">Decision @ Tuned</div><div class="kpi-value" id="pred-dec-optimal">--</div></div>
             </div>
+            <ul id="pred-sensitivities-list" style="list-style:none;font-size:0.82rem;color:var(--text-secondary);"></ul>
           </div>
-          <div style="padding: 16px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-            <div style="font-weight: 600; margin-bottom: 8px;">Methodology & Honest Hardware Declarations</div>
-            <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
-              Direct hardware energy counters (RAPL) are unsupported on the current Windows host. The framework strictly declares
-              a linear Thermal Design Power (TDP) proxy model normalized by core count rather than fabricating hardware readings:
-              <br><code>Power = Idle_Watts + (TDP_Max - Idle_Watts) * (CPU_Util / Cores)</code>
+        </div>
+      </section>
+
+      <!-- 12. FINAL RESULTS & EVALUATION -->
+      <section id="tab-results" class="tab-pane">
+        <div class="page-intro">
+          <p><strong>Final Research Evaluation:</strong> Complete honest summary of experiment results, KPI pass/fail/inconclusive status, limitations, and exports.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Latest Run Summary</div><span class="badge badge-rf" id="final-exp-id-badge">Loading...</span></div>
+          <div id="final-results-grid" class="kpi-grid"><div>Loading...</div></div>
+          <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-top:12px;">
+            <strong style="color:var(--accent-cyan);">What Do These Results Mean?</strong>
+            <p id="what-results-mean" style="font-size:0.85rem;color:var(--text-secondary);margin-top:6px;">Loading interpretation...</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Acceptance Criteria (AC-1..4), Negative Tests (NT-1..6) &amp; KPIs</div></div>
+          <div class="table-container">
+            <table><thead><tr><th>ID</th><th>Description</th><th>Status</th><th>Evidence / Honest Notes</th></tr></thead><tbody id="acceptance-kpi-tbody"><tr><td colspan="4">Loading...</td></tr></tbody></table>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;">
+            <a href="/api/reports/export?format=csv" class="btn btn-emerald">Download Summary CSV</a>
+            <a href="/api/results/latest" target="_blank" class="btn btn-primary">View Latest Results JSON</a>
+            <a href="/api/acceptance" target="_blank" class="btn btn-secondary">View Acceptance JSON</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. TESTING GUIDE -->
+      <section id="tab-testing" class="tab-pane">
+        <div class="page-intro"><p><strong>Independent Testing Handbook:</strong> Run these exact commands from <code>c:\bank+marketing</code> to verify tests, acceptance criteria, and predictions.</p></div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Verification Commands</div></div>
+          <div class="terminal-box">
+            <div class="terminal-line"># 1. Run full automated test suite (133+ tests)</div>
+            <div class="terminal-line">.\.venv\Scripts\python.exe -m pytest -q</div>
+            <div class="terminal-line"># 2. Run formal acceptance &amp; negative tests harness</div>
+            <div class="terminal-line">.\.venv\Scripts\python.exe scripts/run_acceptance.py</div>
+            <div class="terminal-line"># 3. Run controlled 60s O3 multi-fidelity experiment</div>
+            <div class="terminal-line">.\.venv\Scripts\python.exe scripts/run_multifidelity.py --budget 60.0 --candidates 12 --seed 42</div>
+            <div class="terminal-line"># 4. Launch dashboard server</div>
+            <div class="terminal-line">.\.venv\Scripts\python.exe scripts/run_dashboard.py</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14. PROJECT GUIDE -->
+      <section id="tab-guide" class="tab-pane">
+        <div class="page-intro"><p><strong>Beginner-Friendly Guide &amp; Study Map:</strong> Quick plain-English definitions and links to the 19-part study documentation in <code>docs/</code>.</p></div>
+        <div class="grid-2">
+          <div class="panel"><div class="panel-title" style="margin-bottom:10px;">Key Concepts in Plain English</div>
+            <p style="font-size:0.84rem;color:var(--text-secondary);line-height:1.7;">
+              <strong>AutoML:</strong> Automatically tests multiple models and picks the best one.<br>
+              <strong>Successive Halving:</strong> Tests 12 models on 12.5% data first, keeps top 6 on 25%, top 3 on 50%, and evaluates 3 finalists on 100% data.<br>
+              <strong>Pareto Front:</strong> Models where no other model is simultaneously better in accuracy AND lower in cost.<br>
+              <strong>TDP Proxy:</strong> Software estimate of energy from CPU utilization and TDP watts (not a physical power meter).
             </p>
           </div>
-        </div>
-      </section>
-
-      <!-- TAB 10: EXPERIMENT HISTORY -->
-      <section id="tab-history" class="tab-pane">
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">📜 Experiment Run History</div>
-            <button class="btn btn-secondary" onclick="loadExperimentHistory()">🔄 Refresh List</button>
-          </div>
-          <div class="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Timestamp</th>
-                  <th>Experiment ID</th>
-                  <th>Algorithm</th>
-                  <th>Budget</th>
-                  <th>Runtime</th>
-                  <th>Selected Model</th>
-                  <th>Test ROC-AUC</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="history-tbody">
-                <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading history...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 11: PREDICTION INTERFACE -->
-      <section id="tab-prediction" class="tab-pane">
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">🚀 Interactive Customer Subscription Predictor</div>
-            <span class="badge badge-rf">Saved Model Bundle</span>
-          </div>
-
-          <form id="prediction-form" onsubmit="event.preventDefault(); scoreCustomer();">
-            <div class="form-grid">
-              <div class="form-group">
-                <label class="form-label">Age</label>
-                <input type="number" class="form-control" id="pred-age" value="42" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Job</label>
-                <select class="form-control" id="pred-job">
-                  <option value="management">management</option>
-                  <option value="admin.">admin.</option>
-                  <option value="blue-collar">blue-collar</option>
-                  <option value="technician">technician</option>
-                  <option value="services">services</option>
-                  <option value="retired">retired</option>
-                  <option value="entrepreneur">entrepreneur</option>
-                  <option value="self-employed">self-employed</option>
-                  <option value="unemployed">unemployed</option>
-                  <option value="student">student</option>
-                  <option value="housemaid">housemaid</option>
-                  <option value="unknown">unknown</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Marital Status</label>
-                <select class="form-control" id="pred-marital">
-                  <option value="married">married</option>
-                  <option value="single">single</option>
-                  <option value="divorced">divorced</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Education</label>
-                <select class="form-control" id="pred-education">
-                  <option value="tertiary">tertiary</option>
-                  <option value="secondary">secondary</option>
-                  <option value="primary">primary</option>
-                  <option value="unknown">unknown</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-grid">
-              <div class="form-group">
-                <label class="form-label">Credit Default</label>
-                <select class="form-control" id="pred-default">
-                  <option value="no">no</option>
-                  <option value="yes">yes</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Annual Balance (€ / EUR)</label>
-                <input type="number" class="form-control" id="pred-balance" value="3000" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Housing Loan</label>
-                <select class="form-control" id="pred-housing">
-                  <option value="yes">yes</option>
-                  <option value="no">no</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Personal Loan</label>
-                <select class="form-control" id="pred-loan">
-                  <option value="no">no</option>
-                  <option value="yes">yes</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-grid">
-              <div class="form-group">
-                <label class="form-label">Contact Type</label>
-                <select class="form-control" id="pred-contact">
-                  <option value="cellular">cellular</option>
-                  <option value="telephone">telephone</option>
-                  <option value="unknown">unknown</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Contact Day</label>
-                <input type="number" class="form-control" id="pred-day" value="10" min="1" max="31">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Contact Month</label>
-                <select class="form-control" id="pred-month">
-                  <option value="jun">jun</option>
-                  <option value="may">may</option>
-                  <option value="jul">jul</option>
-                  <option value="aug">aug</option>
-                  <option value="nov">nov</option>
-                  <option value="apr">apr</option>
-                  <option value="feb">feb</option>
-                  <option value="jan">jan</option>
-                  <option value="oct">oct</option>
-                  <option value="sep">sep</option>
-                  <option value="mar">mar</option>
-                  <option value="dec">dec</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Campaign Contacts</label>
-                <input type="number" class="form-control" id="pred-campaign" value="2" min="1">
-              </div>
-            </div>
-
-            <div class="form-grid">
-              <div class="form-group">
-                <label class="form-label">Pdays (-1 if new)</label>
-                <input type="number" class="form-control" id="pred-pdays" value="-1">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Previous Contacts</label>
-                <input type="number" class="form-control" id="pred-previous" value="0">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Previous Outcome</label>
-                <select class="form-control" id="pred-poutcome">
-                  <option value="unknown">unknown</option>
-                  <option value="failure">failure</option>
-                  <option value="success">success</option>
-                  <option value="other">other</option>
-                </select>
-              </div>
-            </div>
-
-            <button type="submit" class="btn btn-emerald" style="margin-top: 10px;">
-              🔮 Run Customer Prediction
-            </button>
-          </form>
-
-          <!-- Prediction Result Box -->
-          <div id="prediction-result" style="display: none; margin-top: 24px; padding: 20px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-              <div style="font-weight: 700; font-size: 1.1rem; color: #fff;">Inference Output</div>
-              <span class="badge badge-rf" id="pred-latency-badge">Latency: 12ms</span>
-            </div>
-
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
-              <div>
-                <div style="font-size: 0.75rem; color: var(--text-muted);">P(Subscribe = YES)</div>
-                <div style="font-size: 1.8rem; font-weight: 700; color: var(--accent-cyan);" id="pred-prob-val">0.084</div>
-              </div>
-              <div>
-                <div style="font-size: 0.75rem; color: var(--text-muted);">Decision @ Default th=0.50</div>
-                <div style="font-size: 1.4rem; font-weight: 700;" id="pred-dec-default">NO</div>
-              </div>
-              <div>
-                <div style="font-size: 0.75rem; color: var(--text-muted);">Decision @ Tuned th=0.2591</div>
-                <div style="font-size: 1.4rem; font-weight: 700;" id="pred-dec-optimal">NO</div>
-              </div>
-            </div>
-
-            <div style="margin-top: 14px;">
-              <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 8px;">Top Local Feature Sensitivities</div>
-              <ul id="pred-sensitivities-list" style="list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; color: var(--text-muted);">
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 12: REPORTS & EXPORTS -->
-      <section id="tab-reports" class="tab-pane">
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">📑 Research Deliverables & Verification Exports</div>
-          </div>
-          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px;">
-            Download verified research artifacts, traceability reports, and experimental summaries.
-          </p>
-
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-            <div style="background: var(--bg-primary); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-weight: 600; margin-bottom: 6px;">Acceptance Report (AC-1..4, NT-1..6)</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">
-                Complete automated verification harness covering all criteria and negative test campaigns.
-              </div>
-              <button class="btn btn-primary" onclick="window.open('/api/acceptance', '_blank')" style="font-size: 0.8rem;">
-                🔍 View JSON Report
-              </button>
-            </div>
-
-            <div style="background: var(--bg-primary); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-weight: 600; margin-bottom: 6px;">Full Experiment Summary (CSV)</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">
-                Download all baseline and multi-fidelity runs in tabular CSV format for spreadsheets.
-              </div>
-              <a href="/api/reports/export?format=csv" class="btn btn-emerald" style="font-size: 0.8rem;">
-                📥 Download CSV
-              </a>
-            </div>
-
-            <div style="background: var(--bg-primary); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-weight: 600; margin-bottom: 6px;">Review 3 PowerPoint Presentation</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">
-                Widescreen presentation slides ready for viva defense: <code>Review3_Testing_and_Results.pptx</code>.
-              </div>
-              <button class="btn btn-secondary" onclick="alert('File located at: c:/bank+marketing/Review3_Testing_and_Results.pptx')" style="font-size: 0.8rem;">
-                📌 Presentation Path
-              </button>
-            </div>
+          <div class="panel"><div class="panel-title" style="margin-bottom:10px;">Documentation Study Order (<code>docs/</code>)</div>
+            <p style="font-size:0.84rem;color:var(--text-secondary);line-height:1.7;">
+              Start with <code>docs/README.md</code>, then read <code>01_Project_Overview.md</code> through <code>19_Complete_Project_Workflow.md</code>.<br>
+              For viva prep, focus on <code>15_Testing_and_Troubleshooting.md</code>, <code>16_Project_Demonstration_Guide.md</code>, and <code>17_Viva_Questions_and_Answers.md</code>.
+            </p>
           </div>
         </div>
       </section>
@@ -1209,377 +532,422 @@
   </main>
 
   <script>
-    // Tab switching logic
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function statusBadge(status) {
+      const s = String(status || '').toUpperCase();
+      if (s.includes('PASS') || s === 'COMPLETED' || s === 'VERIFIED') return `<span class="badge badge-pass">${esc(status)}</span>`;
+      if (s.includes('FAIL')) return `<span class="badge badge-fail">${esc(status)}</span>`;
+      return `<span class="badge badge-lr">${esc(status)}</span>`;
+    }
+
     document.querySelectorAll('.nav-item').forEach(item => {
       item.addEventListener('click', () => {
-        document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-        document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
-
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
         item.classList.add('active');
         const tabId = item.getAttribute('data-tab');
         document.getElementById(tabId).classList.add('active');
-
-        // Update topbar title
-        document.getElementById('topbar-title').innerText = item.querySelector('span:nth-child(2)').innerText;
-
-        // Render charts if switching to tabs with charts
-        if (tabId === 'tab-pareto') drawParetoChart();
-        if (tabId === 'tab-explainability') drawImportanceChart();
+        document.getElementById('topbar-title').innerText = item.querySelector('span').innerText;
+        renderVisibleCharts(tabId);
       });
     });
 
-    // Refresh Dashboard Data
+    let cached = {};
+    async function fetchJson(key, url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${url} returned ${res.status}`);
+      cached[key] = await res.json();
+      return cached[key];
+    }
+
+    function prepCanvas(id) {
+      const c = document.getElementById(id);
+      if (!c) return null;
+      const ctx = c.getContext('2d');
+      const w = c.width = Math.max(300, c.parentElement.clientWidth - 4);
+      const h = c.height = Math.max(220, c.parentElement.clientHeight - 4);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function drawEmpty(ctx, w, h, msg) {
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px Inter'; ctx.textAlign = 'center';
+      ctx.fillText(msg, w / 2, h / 2);
+    }
+
+    function drawBarChart(canvasId, items, labelKey, valKey, colorFn, xTitle) {
+      const cv = prepCanvas(canvasId); if (!cv) return;
+      const { ctx, w, h } = cv;
+      if (!items || !items.length) return drawEmpty(ctx, w, h, 'No data available.');
+      const padL = 56, padR = 20, padT = 20, padB = 46;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const maxV = Math.max(...items.map(i => Number(i[valKey] || 0)), 0.0001) * 1.15;
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+      const bw = Math.min(54, (pw / items.length) * 0.6);
+      const step = pw / items.length;
+      items.forEach((it, idx) => {
+        const val = Number(it[valKey] || 0);
+        const bh = (val / maxV) * ph;
+        const x = padL + idx * step + (step - bw) / 2;
+        const y = padT + ph - bh;
+        ctx.fillStyle = colorFn(it); ctx.fillRect(x, y, bw, bh);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '10px Inter'; ctx.textAlign = 'center';
+        ctx.fillText(val < 1 ? val.toFixed(4) : val.toFixed(2), x + bw / 2, y - 5);
+        ctx.fillStyle = '#94a3b8'; ctx.fillText(String(it[labelKey]).slice(0, 14), x + bw / 2, padT + ph + 16);
+      });
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px Inter'; ctx.textAlign = 'center';
+      ctx.fillText(xTitle, padL + pw / 2, h - 8);
+    }
+
+    function renderVisibleCharts(tabId) {
+      if (tabId === 'tab-multifidelity' && cached.mf) drawMfProgress(cached.mf);
+      if (tabId === 'tab-comparison' && cached.diag) drawComparisonCharts(cached.diag);
+      if (tabId === 'tab-pareto' && cached.pareto) drawPareto(cached.pareto);
+      if (tabId === 'tab-explainability') {
+        if (cached.exp) drawImportance(cached.exp);
+        if (cached.diag) drawExplainDiagnostics(cached.diag);
+      }
+      if (tabId === 'tab-energy' && cached.diag) drawEnergyCarbonCharts(cached.diag);
+    }
+
+    function drawMfProgress(mf) {
+      const cv = prepCanvas('chart-mf-progress'); if (!cv) return;
+      const { ctx, w, h } = cv;
+      const rungs = mf.rungs || [];
+      if (!rungs.length) return drawEmpty(ctx, w, h, 'No multi-fidelity rung data available.');
+      const padL = 48, padR = 20, padT = 24, padB = 42, pw = w - padL - padR, ph = h - padT - padB;
+      const maxE = Math.max(...rungs.map(r => r.evaluated || 1), 1) * 1.15;
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+      const step = pw / rungs.length, bw = Math.min(56, step * 0.55);
+      rungs.forEach((r, i) => {
+        const x = padL + i * step + (step - bw) / 2;
+        const kept = (r.promoted || 0) + (r.completed || 0);
+        const pruned = r.stopped_early || 0;
+        const kh = (kept / maxE) * ph, phBar = (pruned / maxE) * ph;
+        ctx.fillStyle = '#3b82f6'; ctx.fillRect(x, padT + ph - kh, bw, kh);
+        ctx.fillStyle = '#f43f5e'; ctx.fillRect(x, padT + ph - kh - phBar, bw, phBar);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '10px Inter'; ctx.textAlign = 'center';
+        ctx.fillText(`${r.evaluated} (${kept} kept / ${pruned} pruned)`, x + bw / 2, padT + ph - kh - phBar - 6);
+        ctx.fillStyle = '#94a3b8'; ctx.fillText(`${(r.fidelity * 100).toFixed(1).replace(/\.0$/, '')}% data`, x + bw / 2, padT + ph + 16);
+      });
+    }
+
+    function drawComparisonCharts(diag) {
+      const cands = diag.candidates || [];
+      const sel = diag.selected_candidate_id;
+      drawBarChart('chart-model-perf', cands.map(c => ({ label: c.candidate_id, val: c.quality_scores?.roc_auc || 0, id: c.candidate_id })), 'label', 'val', it => it.id === sel ? '#10b981' : '#6366f1', 'Full-Fidelity Candidates (Validation ROC-AUC)');
+      const cv = prepCanvas('chart-perf-runtime'); if (!cv) return;
+      const { ctx, w, h } = cv;
+      const pts = cands.map(c => ({ id: c.candidate_id, x: c.cost_measurements?.wall_clock_seconds || 0, y: c.quality_scores?.roc_auc || 0, sel: c.candidate_id === sel }));
+      if (!pts.length) return drawEmpty(ctx, w, h, 'No candidate runtime data.');
+      const padL = 56, padR = 24, padT = 20, padB = 42, pw = w - padL - padR, ph = h - padT - padB;
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      const xLo = Math.min(...xs) * 0.85, xHi = Math.max(...xs) * 1.15 || 1;
+      const yLo = Math.min(...ys) - 0.01, yHi = Math.max(...ys) + 0.01;
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+      pts.forEach(p => {
+        const px = padL + ((p.x - xLo) / (xHi - xLo || 1)) * pw;
+        const py = padT + ph - ((p.y - yLo) / (yHi - yLo || 1)) * ph;
+        ctx.beginPath(); ctx.arc(px, py, p.sel ? 7 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = p.sel ? '#10b981' : '#3b82f6'; ctx.fill();
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '10px Inter'; ctx.textAlign = 'left';
+        ctx.fillText(`${p.id} (${p.x.toFixed(1)}s)`, Math.min(px + 8, w - 120), py - 4);
+      });
+      ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center'; ctx.fillText('Wall-Clock Time (seconds)', padL + pw / 2, h - 8);
+    }
+
+    function drawPareto(data) {
+      const cv = prepCanvas('pareto-chart'); if (!cv) return;
+      const { ctx, w, h } = cv;
+      const all = data.all_candidates || [];
+      if (!all.length) return drawEmpty(ctx, w, h, 'No full-fidelity Pareto candidates recorded.');
+      const metric = data.cost_metric || 'wall_clock_seconds';
+      const fIds = new Set((data.pareto_frontier || []).map(c => c.candidate_id));
+      const pts = all.map(c => ({
+        id: c.candidate_id,
+        x: Number(c.cost_measurements?.[metric] ?? c[metric] ?? c.cost_measurements?.wall_clock_seconds ?? 0),
+        y: Number(c.quality_scores?.roc_auc ?? 0),
+        pareto: fIds.has(c.candidate_id),
+        sel: c.candidate_id === data.selected_candidate_id,
+      }));
+      const padL = 62, padR = 30, padT = 22, padB = 44, pw = w - padL - padR, ph = h - padT - padB;
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      const xLo = Math.min(...xs) * 0.85, xHi = Math.max(...xs) * 1.15 || 1;
+      const yLo = Math.min(...ys) - 0.01, yHi = Math.max(...ys) + 0.01;
+      const mx = v => padL + ((v - xLo) / (xHi - xLo || 1)) * pw;
+      const my = v => padT + ph - ((v - yLo) / (yHi - yLo || 1)) * ph;
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+      const fp = pts.filter(p => p.pareto).sort((a, b) => a.x - b.x);
+      if (fp.length > 1) {
+        ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2; ctx.beginPath();
+        fp.forEach((p, i) => i ? ctx.lineTo(mx(p.x), my(p.y)) : ctx.moveTo(mx(p.x), my(p.y)));
+        ctx.stroke();
+      }
+      pts.forEach(p => {
+        const px = mx(p.x), py = my(p.y);
+        ctx.beginPath(); ctx.arc(px, py, p.sel ? 8 : (p.pareto ? 6 : 4), 0, Math.PI * 2);
+        ctx.fillStyle = p.sel ? '#10b981' : (p.pareto ? '#06b6d4' : '#64748b'); ctx.fill();
+        ctx.fillStyle = p.sel ? '#10b981' : '#cbd5e1'; ctx.font = '10px Inter'; ctx.textAlign = 'left';
+        ctx.fillText(`${p.id} (${p.y.toFixed(4)})`, Math.min(px + 9, w - 140), py - 4);
+      });
+      ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center'; ctx.fillText(`Cost (${metric})`, padL + pw / 2, h - 8);
+    }
+
+    function drawImportance(data) {
+      const cv = prepCanvas('importance-chart'); if (!cv) return;
+      const { ctx, w, h } = cv;
+      const feats = (data.global_permutation_importance || []).slice(0, 8);
+      if (!feats.length) return drawEmpty(ctx, w, h, 'No permutation importance data.');
+      const bh = Math.min(20, Math.floor((h - 24) / feats.length) - 6), startX = Math.min(165, w * 0.42);
+      const maxV = Math.max(...feats.map(f => Number(f.importance_mean || 0)), 0.001) * 1.15;
+      feats.forEach((f, i) => {
+        const val = Number(f.importance_mean || 0), y = 10 + i * (bh + 6);
+        const bw = Math.max(2, (Math.max(0, val) / maxV) * (w - startX - 58));
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px Inter'; ctx.textAlign = 'right';
+        ctx.fillText(String(f.feature).replace(/^categorical__|^numeric__/, '').slice(0, 20), startX - 8, y + bh * 0.72);
+        ctx.fillStyle = '#6366f1'; ctx.fillRect(startX, y, bw, bh);
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(val.toFixed(4), startX + bw + 6, y + bh * 0.72);
+      });
+    }
+
+    function drawExplainDiagnostics(diag) {
+      // ROC Curve
+      const rocCv = prepCanvas('chart-roc');
+      if (rocCv) {
+        const { ctx, w, h } = rocCv;
+        const pts = diag.roc_curve || [];
+        if (!pts.length) drawEmpty(ctx, w, h, 'ROC curve points unavailable.');
+        else {
+          const padL = 46, padR = 16, padT = 16, padB = 34, pw = w - padL - padR, ph = h - padT - padB;
+          ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+          ctx.strokeStyle = '#64748b'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(padL, padT + ph); ctx.lineTo(padL + pw, padT); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2; ctx.beginPath();
+          pts.forEach((p, i) => { const x = padL + p.fpr * pw, y = padT + ph - p.tpr * ph; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+          ctx.stroke();
+          ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px Inter'; ctx.textAlign = 'center'; ctx.fillText(`False Positive Rate (ROC-AUC = ${Number(diag.roc_auc || 0).toFixed(4)})`, padL + pw / 2, h - 8);
+        }
+      }
+      // Threshold Sweep
+      const thCv = prepCanvas('chart-threshold');
+      if (thCv) {
+        const { ctx, w, h } = thCv;
+        const sw = diag.threshold_sweep || [];
+        if (!sw.length) drawEmpty(ctx, w, h, 'Threshold sweep unavailable.');
+        else {
+          const padL = 44, padR = 16, padT = 18, padB = 34, pw = w - padL - padR, ph = h - padT - padB;
+          ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+          const drawLine = (key, col) => {
+            ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+            sw.forEach((p, i) => { const x = padL + p.threshold * pw, y = padT + ph - p[key] * ph; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+            ctx.stroke();
+          };
+          drawLine('precision', '#3b82f6'); drawLine('recall', '#10b981'); drawLine('f1', '#f59e0b');
+          if (diag.optimal_threshold != null) {
+            const ox = padL + Number(diag.optimal_threshold) * pw;
+            ctx.strokeStyle = '#f43f5e'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(ox, padT); ctx.lineTo(ox, padT + ph); ctx.stroke(); ctx.setLineDash([]);
+          }
+          ctx.fillStyle = '#94a3b8'; ctx.font = '10px Inter'; ctx.textAlign = 'center';
+          ctx.fillText(`Threshold (Blue=Prec, Green=Recall, Amber=F1, Red=Opt ${diag.optimal_threshold})`, padL + pw / 2, h - 8);
+        }
+      }
+      // Calibration Curve
+      const calCv = prepCanvas('chart-calibration');
+      if (calCv) {
+        const { ctx, w, h } = calCv;
+        const bins = (diag.calibration?.bins || []).filter(b => b.mean_predicted_probability != null && b.observed_frequency != null);
+        if (!bins.length) drawEmpty(ctx, w, h, 'Calibration bins unavailable.');
+        else {
+          const padL = 46, padR = 16, padT = 16, padB = 34, pw = w - padL - padR, ph = h - padT - padB;
+          ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+          ctx.strokeStyle = '#64748b'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(padL, padT + ph); ctx.lineTo(padL + pw, padT); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = '#8b5cf6'; ctx.lineWidth = 2; ctx.beginPath();
+          bins.forEach((b, i) => {
+            const x = padL + b.mean_predicted_probability * pw, y = padT + ph - b.observed_frequency * ph;
+            i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          });
+          ctx.stroke();
+          ctx.fillStyle = '#94a3b8'; ctx.font = '10px Inter'; ctx.textAlign = 'center';
+          ctx.fillText(`Predicted Probability (ECE = ${Number(diag.calibration?.expected_calibration_error || 0).toFixed(4)})`, padL + pw / 2, h - 8);
+        }
+      }
+    }
+
+    function drawEnergyCarbonCharts(diag) {
+      const cands = diag.candidates || [];
+      drawBarChart('chart-energy', cands.map(c => ({ label: c.candidate_id, val: c.energy_proxy_joules || 0, id: c.candidate_id })), 'label', 'val', it => it.id === diag.selected_candidate_id ? '#10b981' : '#3b82f6', 'Energy Proxy (Joules - TDP Estimate)');
+      drawBarChart('chart-carbon', cands.map(c => ({ label: c.candidate_id, val: c.carbon_proxy_grams || 0, id: c.candidate_id })), 'label', 'val', it => it.id === diag.selected_candidate_id ? '#06b6d4' : '#8b5cf6', 'Carbon Proxy (gCO2 - Estimate)');
+    }
+
     async function refreshDashboard() {
       try {
-        const res = await fetch('/api/overview');
-        if (res.ok) {
-          const data = await res.json();
-          document.getElementById('kpi-roc-auc').innerText = data.best_roc_auc || '0.8060';
-          document.getElementById('kpi-f1').innerText = data.best_f1_score || '0.4899';
-          document.getElementById('system-status-text').innerText = 'SYSTEM ' + data.system_status;
-        }
-        loadDatasetPreview();
-        loadComparisonTable();
-        loadExperimentHistory();
+        const [ov, ds, cmp, mf, pareto, exp, tel, resLatest, diag] = await Promise.all([
+          fetchJson('ov', '/api/overview'),
+          fetchJson('ds', '/api/dataset/info'),
+          fetchJson('cmp', '/api/models/comparison'),
+          fetchJson('mf', '/api/multifidelity'),
+          fetchJson('pareto', '/api/pareto'),
+          fetchJson('exp', '/api/explainability'),
+          fetchJson('tel', '/api/telemetry'),
+          fetchJson('latest', '/api/results/latest'),
+          fetchJson('diag', '/api/charts/diagnostics'),
+        ]);
+        const o3 = resLatest.o3_metrics || {}, sel = o3.selected_candidate || {}, tm = o3.test_metrics_default_threshold || {}, bc = o3.budget_consumed || {};
+        document.getElementById('ov-model').innerText = sel.estimator_name || '--';
+        document.getElementById('ov-exp-id').innerText = o3.experiment_id || 'No O3 run';
+        document.getElementById('ov-roc').innerText = tm.roc_auc != null ? Number(tm.roc_auc).toFixed(4) : '--';
+        document.getElementById('ov-acc').innerText = `Accuracy: ${tm.accuracy != null ? (Number(tm.accuracy)*100).toFixed(1)+'%' : '--'}`;
+        document.getElementById('ov-runtime').innerText = bc.wall_clock_seconds != null ? `${Number(bc.wall_clock_seconds).toFixed(2)}s` : '--';
+        document.getElementById('ov-speedup').innerText = ov.speedup_factor != null ? `Speedup vs latest O2: ${ov.speedup_factor}x` : 'Latest O2 comparison';
+        const totalEv = mf.total_evaluations || 0;
+        const prunedTot = (mf.rungs || []).reduce((a, r) => a + (r.stopped_early || 0), 0);
+        const finTot = (mf.rungs || []).reduce((a, r) => a + (r.completed || 0), 0);
+        document.getElementById('ov-evals').innerText = `${totalEv} / ${prunedTot} / ${finTot}`;
+        document.getElementById('ov-promoted').innerText = `Evaluations / Pruned / Finalists`;
+        document.getElementById('ov-energy').innerText = sel.energy_proxy_joules != null ? `${Number(sel.energy_proxy_joules).toFixed(1)} J` : 'N/A';
+        document.getElementById('ov-carbon').innerText = sel.carbon_proxy_grams != null ? `Carbon Est: ${Number(sel.carbon_proxy_grams).toFixed(4)} gCO2` : 'Carbon: Unavailable';
+
+        document.getElementById('ds-total-instances').innerText = Number(ds.total_instances || 0).toLocaleString();
+        document.getElementById('ds-total-features').innerText = `${ds.total_features} -> ${ds.encoded_dimensions}`;
+        document.getElementById('ds-positive-ratio').innerText = ds.class_distribution?.positive_ratio ? (ds.class_distribution.positive_ratio*100).toFixed(1)+'%' : '--';
+        document.getElementById('ds-excluded').innerText = `Excluded: ${(ds.excluded_features || []).join(', ')}`;
+
+        // Preview table
+        const prev = await fetchJson('prev', '/api/dataset/preview?limit=8');
+        const pTbody = document.getElementById('dataset-preview-tbody');
+        pTbody.innerHTML = (prev.rows || []).map(r => `<tr><td>${esc(r.age)}</td><td>${esc(r.job)}</td><td>${esc(r.marital)}</td><td>${esc(r.education)}</td><td>${esc(r.default)}</td><td>${esc(r.balance)}</td><td>${esc(r.housing)}</td><td>${esc(r.loan)}</td><td>${esc(r.contact)}</td><td>${esc(r.day)}</td><td>${esc(r.month)}</td><td>${esc(r.campaign)}</td><td><strong>${esc(r.y)}</strong></td></tr>`).join('');
+
+        // Multi-fidelity ladder
+        document.getElementById('mf-exp-badge').innerText = mf.experiment_id || 'None';
+        const ladder = document.getElementById('mf-rung-ladder');
+        const maxE = Math.max(...(mf.rungs || []).map(r => r.evaluated || 1), 1);
+        ladder.innerHTML = (mf.rungs || []).map((r, i) => `<div class="rung-step"><div class="rung-tag">Rung ${i+1} (${(r.fidelity*100).toFixed(1).replace(/\.0$/,'')}%)</div><div class="rung-bar-wrap"><div class="rung-bar" style="width:${Math.max(8, (r.evaluated/maxE)*100)}%"></div></div><div class="rung-meta"><strong>${r.evaluated}</strong> evaluated &rarr; ${r.promoted} promoted, ${r.stopped_early} pruned, ${r.completed} done</div></div>`).join('') || '<div>No rung history.</div>';
+
+        // Comparison table
+        document.getElementById('comparison-tbody').innerHTML = (cmp.comparison_table || []).slice().reverse().map(m => `<tr><td><code>${esc(String(m.experiment_id).slice(0,22))}...</code></td><td>${esc(m.task)}</td><td>${m.budget}s</td><td>${m.runtime != null ? Number(m.runtime).toFixed(2)+'s' : '-'}</td><td>${esc(m.model)}</td><td><strong>${m.test_roc_auc != null ? Number(m.test_roc_auc).toFixed(4) : '-'}</strong></td><td>${m.test_f1 != null ? Number(m.test_f1).toFixed(4) : '-'}</td><td>${m.test_f1_optimal_thresh != null ? Number(m.test_f1_optimal_thresh).toFixed(4) : '-'}</td><td>${m.calibration_error != null ? Number(m.calibration_error).toFixed(4) : '-'}</td><td>${m.energy_proxy_joules != null ? Number(m.energy_proxy_joules).toFixed(1) : 'N/A'}</td></tr>`).join('');
+
+        // Pareto rationale
+        document.getElementById('pareto-rationale-text').innerText = `${pareto.selection_rationale} (Cost: ${pareto.cost_metric}, Carbon Mode: ${pareto.carbon_normalised_status})`;
+
+        // Confusion matrix & slices
+        const cmDef = diag.confusion_matrix_default, cmOpt = diag.confusion_matrix_optimal;
+        document.getElementById('confusion-matrix-box').innerHTML = cmDef ? `
+          <div style="margin-bottom:8px;"><strong>Default Threshold (0.50):</strong> TN=${cmDef[0][0]}, FP=${cmDef[0][1]}, FN=${cmDef[1][0]}, TP=${cmDef[1][1]}</div>
+          <div><strong>Tuned Threshold (${diag.optimal_threshold}):</strong> TN=${cmOpt[0][0]}, FP=${cmOpt[0][1]}, FN=${cmOpt[1][0]}, TP=${cmOpt[1][1]}</div>
+          <p style="margin-top:8px;font-size:0.78rem;color:var(--text-muted);">Tuning threshold on validation data increases True Positives from ${cmDef[1][1]} to ${cmOpt[1][1]} without touching test data during tuning.</p>` : 'Unavailable';
+        const ageSl = exp.condition_slices?.age_bracket || [];
+        document.getElementById('explain-slices-tbody').innerHTML = ageSl.map(s => `<tr><td>${esc(s.slice_value)}</td><td>${s.count}</td><td>${(Number(s.positive_rate)*100).toFixed(1)}%</td><td>${(Number(s.accuracy)*100).toFixed(1)}%</td><td>${(Number(s.recall)*100).toFixed(1)}%</td><td>${Number(s.roc_auc).toFixed(4)}</td></tr>`).join('') || '<tr><td colspan="6">Not recorded in this run.</td></tr>';
+
+        // Telemetry
+        document.getElementById('tel-o3-energy').innerText = tel.o3_energy_proxy_joules != null ? `${Number(tel.o3_energy_proxy_joules).toFixed(2)} J` : 'N/A';
+        document.getElementById('tel-o3-energy-sub').innerText = `TDP ${tel.idle_power_watts}W–${tel.max_tdp_watts}W (is_measured=false)`;
+        document.getElementById('tel-o3-carbon').innerText = tel.o3_carbon_proxy_grams != null ? `${Number(tel.o3_carbon_proxy_grams).toFixed(5)} gCO2` : 'Unavailable';
+        document.getElementById('tel-o3-carbon-sub').innerText = tel.grid_carbon_intensity_g_per_kwh != null ? `${tel.grid_carbon_intensity_g_per_kwh} gCO2/kWh (${tel.carbon_status})` : tel.carbon_status;
+        document.getElementById('tel-o2-energy').innerText = tel.o2_energy_joules != null ? `${tel.o2_energy_joules} J` : 'Not Measured (null)';
+        document.getElementById('tel-methodology-note').innerHTML = `Host: <code>${esc(tel.host_environment)}</code> | Method: <code>${esc(tel.method)}</code> | <code>is_measured=${tel.is_measured}</code><br>` + (tel.limitations || []).map(l => `&bull; ${esc(l)}`).join('<br>');
+
+        // Final results & acceptance
+        document.getElementById('final-exp-id-badge').innerText = o3.experiment_id || 'None';
+        document.getElementById('final-results-grid').innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">Selected Model</div><div class="kpi-value">${esc(sel.estimator_name || '-')}</div><div class="kpi-sub">${esc(sel.candidate_id || '-')} (${o3.selection_strategy || '-'})</div></div>
+          <div class="kpi-card"><div class="kpi-label">Test ROC-AUC / ECE</div><div class="kpi-value">${tm.roc_auc != null ? Number(tm.roc_auc).toFixed(4) : '-'}</div><div class="kpi-sub">ECE: ${o3.calibration?.expected_calibration_error != null ? Number(o3.calibration.expected_calibration_error).toFixed(4) : '-'}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Budget / Runtime</div><div class="kpi-value">${bc.wall_clock_seconds ?? '-'}s</div><div class="kpi-sub">Budget: ${bc.budget_limit_seconds ?? '-'}s (${bc.total_evaluations ?? '-'} evals)</div></div>
+          <div class="kpi-card"><div class="kpi-label">Proxy Energy / Carbon</div><div class="kpi-value">${sel.energy_proxy_joules != null ? Number(sel.energy_proxy_joules).toFixed(1)+' J' : 'N/A'}</div><div class="kpi-sub">${sel.carbon_proxy_grams != null ? Number(sel.carbon_proxy_grams).toFixed(5)+' gCO2 est.' : 'Unavailable'}</div></div>`;
+        document.getElementById('what-results-mean').innerText =
+          `The multi-fidelity Successive Halving orchestrator completed ${bc.total_evaluations ?? 0} evaluations in ${bc.wall_clock_seconds ?? '-'}s (well inside the ${bc.budget_limit_seconds ?? '-'}s budget) and selected ${sel.candidate_id || 'the finalist'} with Test ROC-AUC ${tm.roc_auc != null ? Number(tm.roc_auc).toFixed(4) : '-'}. While KPI-1 (+5% AUC gain over FLAML) honestly FAILS because early pruning trades slight accuracy for speed, the system achieves strong time efficiency, low calibration error (<= 0.05), and +99%+ recall recovery via validation-only threshold tuning.`;
+
+        const acc = resLatest.acceptance || {};
+        const accTbody = document.getElementById('acceptance-kpi-tbody');
+        accTbody.innerHTML = '';
+        Object.entries(acc.acceptance_criteria || {}).forEach(([k, v]) => accTbody.innerHTML += `<tr><td><strong>${esc(k)}</strong></td><td>${esc(v.title)}</td><td>${statusBadge(v.status)}</td><td>${esc(v.details)}</td></tr>`);
+        Object.entries(acc.negative_tests || {}).forEach(([k, v]) => accTbody.innerHTML += `<tr><td><strong>${esc(k)}</strong></td><td>${esc(v.title)}</td><td>${statusBadge(v.status)}</td><td>${esc(v.details)}</td></tr>`);
+        Object.entries(acc.kpi_summary || {}).forEach(([k, v]) => accTbody.innerHTML += `<tr><td><strong>${esc(k)}</strong></td><td>Target: ${esc(v.target)}</td><td>${statusBadge(v.status)}</td><td>${esc(v.notes)}</td></tr>`);
+
+        const activeTab = document.querySelector('.tab-pane.active')?.id;
+        if (activeTab) renderVisibleCharts(activeTab);
       } catch (err) {
-        console.error('Failed to refresh dashboard:', err);
+        console.error('Refresh error:', err);
       }
     }
 
-    // Load Dataset Preview
-    async function loadDatasetPreview() {
-      try {
-        const res = await fetch('/api/dataset/preview?limit=8');
-        if (!res.ok) return;
-        const data = await res.json();
-        const tbody = document.getElementById('dataset-preview-tbody');
-        tbody.innerHTML = '';
-        data.rows.forEach(row => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td>${row.age}</td>
-            <td>${row.job}</td>
-            <td>${row.marital}</td>
-            <td>${row.education}</td>
-            <td>${row.default}</td>
-            <td>${row.balance}</td>
-            <td>${row.housing}</td>
-            <td>${row.loan}</td>
-            <td>${row.contact}</td>
-            <td>${row.day}</td>
-            <td>${row.month}</td>
-            <td>${row.campaign}</td>
-            <td><strong style="color: ${row.y === 'yes' ? 'var(--accent-emerald)' : 'var(--text-muted)'}">${row.y}</strong></td>
-          `;
-          tbody.appendChild(tr);
-        });
-      } catch (err) {
-        console.error(err);
-      }
+    function syncRunPreview() {
+      const t = document.getElementById('exp-task-type').value;
+      const b = document.getElementById('exp-budget').value;
+      const s = document.getElementById('exp-seed').value;
+      const c = document.getElementById('exp-candidates').value;
+      const st = document.getElementById('exp-strategy').value;
+      const cm = document.getElementById('exp-cost-metric').value;
+      document.getElementById('run-config-summary').innerText = `Configured: ${t} | budget=${b}s | seed=${s} | candidates=${c} | strategy=${st} | cost=${cm}`;
     }
 
-    // Load Model Comparison
-    async function loadComparisonTable() {
-      try {
-        const res = await fetch('/api/models/comparison');
-        if (!res.ok) return;
-        const data = await res.json();
-        const tbody = document.getElementById('comparison-tbody');
-        tbody.innerHTML = '';
-        data.comparison_table.forEach(m => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td><code>${m.experiment_id.substring(0, 24)}...</code></td>
-            <td><span class="badge ${m.experiment_id.startsWith('o3') ? 'badge-rf' : 'badge-et'}">${m.task || 'AutoML'}</span></td>
-            <td>${m.budget}s</td>
-            <td>${m.runtime ? m.runtime.toFixed(1) : '-'}s</td>
-            <td>${m.model || 'rf'}</td>
-            <td><strong>${m.test_roc_auc ? m.test_roc_auc.toFixed(4) : '-'}</strong></td>
-            <td>${m.test_f1 ? m.test_f1.toFixed(4) : '-'}</td>
-            <td><strong style="color: var(--accent-emerald)">${m.test_f1_optimal_thresh ? m.test_f1_optimal_thresh.toFixed(4) : '-'}</strong></td>
-            <td>${m.calibration_error ? m.calibration_error.toFixed(4) : '-'}</td>
-            <td>${m.memory_usage ? m.memory_usage.toFixed(1) : '-'}</td>
-            <td>${m.energy_proxy_joules ? m.energy_proxy_joules.toFixed(1) : '-'}</td>
-          `;
-          tbody.appendChild(tr);
-        });
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    // Load History
-    async function loadExperimentHistory() {
-      try {
-        const res = await fetch('/api/experiments');
-        if (!res.ok) return;
-        const data = await res.json();
-        const tbody = document.getElementById('history-tbody');
-        tbody.innerHTML = '';
-        data.experiments.forEach(exp => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td>${exp.created_at || 'Recently'}</td>
-            <td><code>${exp.experiment_id}</code></td>
-            <td>${exp.algorithm}</td>
-            <td>${exp.budget}s</td>
-            <td>${exp.runtime ? exp.runtime.toFixed(1) : '-'}s</td>
-            <td>${exp.model}</td>
-            <td><strong>${exp.test_roc_auc ? exp.test_roc_auc.toFixed(4) : '-'}</strong></td>
-            <td><span class="badge badge-pass">${exp.status}</span></td>
-          `;
-          tbody.appendChild(tr);
-        });
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    // Launch Experiment
     async function launchExperiment() {
-      const task_type = document.getElementById('exp-task-type').value;
-      const budget = parseFloat(document.getElementById('exp-budget').value);
-      const seed = parseInt(document.getElementById('exp-seed').value);
-      const candidates = parseInt(document.getElementById('exp-candidates').value);
-
-      const btn = document.getElementById('btn-launch-exp');
-      btn.disabled = true;
-      btn.innerText = '⏳ Queuing...';
-
+      const payload = {
+        task_type: document.getElementById('exp-task-type').value,
+        budget: parseFloat(document.getElementById('exp-budget').value),
+        seed: parseInt(document.getElementById('exp-seed').value),
+        candidates: parseInt(document.getElementById('exp-candidates').value),
+        strategy: document.getElementById('exp-strategy').value,
+        cost_metric: document.getElementById('exp-cost-metric').value,
+      };
+      const btn = document.getElementById('btn-launch-exp'), fb = document.getElementById('exp-launch-feedback');
+      btn.disabled = true; fb.innerText = 'Queuing experiment...';
       try {
-        const res = await fetch('/api/experiments/run', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ task_type, budget, seed, candidates }),
-        });
+        const res = await fetch('/api/experiments/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const data = await res.json();
-        alert(data.message || 'Experiment started in background!');
-
-        // Switch to live monitor tab
+        if (!res.ok) { fb.style.color = 'var(--rose)'; fb.innerText = data.error || 'Error'; return; }
+        fb.style.color = 'var(--emerald)'; fb.innerText = data.message;
         document.querySelector('[data-tab="tab-live"]').click();
         pollLiveExperiment();
       } catch (err) {
-        alert('Failed launching experiment: ' + err);
-      } finally {
-        btn.disabled = false;
-        btn.innerText = '▶️ Launch Experiment in Background';
-      }
+        fb.style.color = 'var(--rose)'; fb.innerText = String(err);
+      } finally { btn.disabled = false; }
     }
 
-    // Poll live experiment
-    let pollInterval = null;
+    let pollTimer = null;
     function pollLiveExperiment() {
-      if (pollInterval) clearInterval(pollInterval);
-      pollInterval = setInterval(async () => {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
         try {
-          const res = await fetch('/api/experiments/active');
-          if (!res.ok) return;
-          const status = await res.json();
-          document.getElementById('live-run-state').innerText = status.status;
-          document.getElementById('live-status-pill').innerText = status.status;
-          document.getElementById('live-elapsed').innerText = status.elapsed_seconds + 's';
-          document.getElementById('live-budget').innerText = status.budget + 's';
-          document.getElementById('live-best-score').innerText = status.current_best_score ? status.current_best_score.toFixed(4) : 'N/A';
-
-          const logBox = document.getElementById('live-log-box');
-          logBox.innerHTML = '';
-          (status.log_messages || []).forEach(msg => {
-            const div = document.createElement('div');
-            div.className = 'terminal-line';
-            div.innerText = msg;
-            logBox.appendChild(div);
-          });
-
-          if (!status.is_running && status.status !== 'RUNNING') {
-            clearInterval(pollInterval);
-            refreshDashboard();
-          }
-        } catch (err) {
-          console.error(err);
-        }
+          const s = await (await fetch('/api/experiments/active')).json();
+          document.getElementById('live-run-state').innerText = s.status;
+          document.getElementById('live-status-pill').innerText = s.status;
+          document.getElementById('live-elapsed').innerText = (s.elapsed_seconds ?? 0) + 's';
+          document.getElementById('live-remaining').innerText = (s.remaining_budget_seconds ?? 0) + 's';
+          document.getElementById('live-budget').innerText = (s.budget ?? 0) + 's';
+          document.getElementById('live-rung').innerText = s.current_rung ?? 0;
+          document.getElementById('live-evals').innerText = s.completed_candidates ?? s.candidates_evaluated ?? 0;
+          document.getElementById('live-stopped').innerText = s.early_stopped_candidates ?? 0;
+          document.getElementById('live-current-cand').innerText = `Current candidate: ${s.current_candidate || '-'}`;
+          document.getElementById('live-best-score').innerText = s.current_best_score != null ? Number(s.current_best_score).toFixed(4) : 'N/A';
+          document.getElementById('live-log-box').innerHTML = (s.log_messages || []).map(m => `<div class="terminal-line">${esc(m)}</div>`).join('');
+          if (!s.is_running && s.status !== 'RUNNING') { clearInterval(pollTimer); refreshDashboard(); }
+        } catch (err) { console.error(err); }
       }, 1500);
     }
 
-    // Customer Prediction
     async function scoreCustomer() {
       const payload = {
-        age: parseInt(document.getElementById('pred-age').value),
-        job: document.getElementById('pred-job').value,
-        marital: document.getElementById('pred-marital').value,
-        education: document.getElementById('pred-education').value,
-        default: document.getElementById('pred-default').value,
-        balance: parseFloat(document.getElementById('pred-balance').value),
-        housing: document.getElementById('pred-housing').value,
-        loan: document.getElementById('pred-loan').value,
-        contact: document.getElementById('pred-contact').value,
-        day: parseInt(document.getElementById('pred-day').value),
-        month: document.getElementById('pred-month').value,
-        campaign: parseInt(document.getElementById('pred-campaign').value),
-        pdays: parseInt(document.getElementById('pred-pdays').value),
-        previous: parseInt(document.getElementById('pred-previous').value),
+        age: parseInt(document.getElementById('pred-age').value), job: document.getElementById('pred-job').value,
+        marital: document.getElementById('pred-marital').value, education: document.getElementById('pred-education').value,
+        default: document.getElementById('pred-default').value, balance: parseFloat(document.getElementById('pred-balance').value),
+        housing: document.getElementById('pred-housing').value, loan: document.getElementById('pred-loan').value,
+        contact: document.getElementById('pred-contact').value, day: parseInt(document.getElementById('pred-day').value),
+        month: document.getElementById('pred-month').value, campaign: parseInt(document.getElementById('pred-campaign').value),
+        pdays: parseInt(document.getElementById('pred-pdays').value), previous: parseInt(document.getElementById('pred-previous').value),
         poutcome: document.getElementById('pred-poutcome').value,
       };
-
-      try {
-        const res = await fetch('/api/predict', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) {
-          const err = await res.json();
-          alert('Prediction error: ' + (err.message || 'unknown error'));
-          return;
-        }
-
-        const data = await res.json();
-        document.getElementById('prediction-result').style.display = 'block';
-        document.getElementById('pred-prob-val').innerText = `${data.predicted_probability} (${data.predicted_percentage})`;
-        document.getElementById('pred-dec-default').innerText = data.decision_default_threshold_0_50.toUpperCase();
-        document.getElementById('pred-dec-default').style.color = data.decision_default_threshold_0_50 === 'yes' ? 'var(--accent-emerald)' : 'var(--accent-rose)';
-
-        document.getElementById('pred-dec-optimal').innerText = data.decision_optimal_threshold.toUpperCase();
-        document.getElementById('pred-dec-optimal').style.color = data.decision_optimal_threshold === 'yes' ? 'var(--accent-emerald)' : 'var(--accent-rose)';
-
-        document.getElementById('pred-latency-badge').innerText = `Latency: ${data.inference_latency_ms}ms`;
-
-        const list = document.getElementById('pred-sensitivities-list');
-        list.innerHTML = '';
-        (data.local_explanation || []).forEach(sens => {
-          const li = document.createElement('li');
-          const isPos = sens.probability_change_when_ablated > 0;
-          li.innerHTML = `&bull; <strong>${sens.feature}</strong>: change of <span style="color: ${isPos ? 'var(--accent-emerald)' : 'var(--accent-amber)'}">${sens.probability_change_when_ablated}</span> when removed`;
-          list.appendChild(li);
-        });
-      } catch (err) {
-        alert('Prediction request failed: ' + err);
-      }
+      const res = await fetch('/api/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) { alert('Validation/Prediction Error: ' + (data.error || '') + (data.validation_errors ? ' -> ' + data.validation_errors.join('; ') : '')); return; }
+      document.getElementById('prediction-result').style.display = 'block';
+      document.getElementById('pred-prob-val').innerText = `${data.predicted_probability} (${data.predicted_percentage})`;
+      document.getElementById('pred-dec-default').innerText = data.decision_default_threshold_0_50.toUpperCase();
+      document.getElementById('pred-optimal-th-label').innerText = `Decision @ Tuned ${data.optimal_threshold}`;
+      document.getElementById('pred-dec-optimal').innerText = data.decision_optimal_threshold.toUpperCase();
+      document.getElementById('pred-latency-badge').innerText = `${data.inference_latency_ms}ms | ${data.model_used}`;
+      document.getElementById('pred-sensitivities-list').innerHTML = (data.local_explanation || []).map(x => `<li>&bull; <strong>${esc(x.feature)}</strong>: delta ${x.probability_change_when_ablated} when ablated</li>`).join('');
     }
 
-    // Lightweight Canvas Charts for Pareto & Feature Importance
-    function drawParetoChart() {
-      const canvas = document.getElementById('pareto-chart');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width = canvas.parentElement.clientWidth - 32;
-      const h = canvas.height = canvas.parentElement.clientHeight - 32;
-
-      ctx.clearRect(0, 0, w, h);
-
-      // Axes
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(50, 20);
-      ctx.lineTo(50, h - 40);
-      ctx.lineTo(w - 20, h - 40);
-      ctx.stroke();
-
-      // Labels
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '11px Inter';
-      ctx.fillText('Computational Cost / Runtime (s)', w / 2 - 80, h - 10);
-      ctx.save();
-      ctx.translate(20, h / 2 + 30);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillText('Predictive Quality (Validation ROC-AUC)', 0, 0);
-      ctx.restore();
-
-      // Sample Points
-      const points = [
-        { name: 'cand_001_rf', x: 28.7, y: 0.7983, pareto: true, selected: true },
-        { name: 'cand_004_et', x: 14.2, y: 0.7850, pareto: true, selected: false },
-        { name: 'cand_008_lr', x: 4.8,  y: 0.7610, pareto: true, selected: false },
-        { name: 'cand_002_rf', x: 32.1, y: 0.7910, pareto: false, selected: false },
-        { name: 'cand_005_et', x: 22.0, y: 0.7720, pareto: false, selected: false },
-        { name: 'cand_009_lr', x: 8.5,  y: 0.7540, pareto: false, selected: false },
-      ];
-
-      // Draw non-dominated frontier line
-      ctx.strokeStyle = '#06b6d4';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(50 + 4.8 * 8, h - 40 - (0.761 - 0.74) * 4000);
-      ctx.lineTo(50 + 14.2 * 8, h - 40 - (0.785 - 0.74) * 4000);
-      ctx.lineTo(50 + 28.7 * 8, h - 40 - (0.7983 - 0.74) * 4000);
-      ctx.stroke();
-
-      // Draw candidate dots
-      points.forEach(pt => {
-        const px = 50 + pt.x * 8;
-        const py = h - 40 - (pt.y - 0.74) * 4000;
-
-        ctx.beginPath();
-        ctx.arc(px, py, pt.selected ? 8 : (pt.pareto ? 6 : 4), 0, Math.PI * 2);
-        if (pt.selected) {
-          ctx.fillStyle = '#10b981';
-          ctx.fill();
-          ctx.strokeStyle = '#fff';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.fillStyle = '#10b981';
-          ctx.fillText('Knee Point (' + pt.name + ')', px + 12, py + 4);
-        } else if (pt.pareto) {
-          ctx.fillStyle = '#06b6d4';
-          ctx.fill();
-        } else {
-          ctx.fillStyle = '#64748b';
-          ctx.fill();
-        }
-      });
-    }
-
-    function drawImportanceChart() {
-      const canvas = document.getElementById('importance-chart');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width = canvas.parentElement.clientWidth - 32;
-      const h = canvas.height = canvas.parentElement.clientHeight - 32;
-
-      ctx.clearRect(0, 0, w, h);
-
-      const features = [
-        { name: 'pdays (prev contact)', val: 0.0824 },
-        { name: 'poutcome=success', val: 0.0612 },
-        { name: 'age', val: 0.0415 },
-        { name: 'balance', val: 0.0387 },
-        { name: 'housing=yes', val: 0.0321 },
-        { name: 'contact=cellular', val: 0.0245 },
-        { name: 'campaign', val: 0.0189 },
-      ];
-
-      const barHeight = 22;
-      const gap = 14;
-      const startX = 140;
-      const maxVal = 0.09;
-
-      features.forEach((feat, idx) => {
-        const y = 20 + idx * (barHeight + gap);
-        const barWidth = (feat.val / maxVal) * (w - startX - 60);
-
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '11px Inter';
-        ctx.textAlign = 'right';
-        ctx.fillText(feat.name, startX - 10, y + 15);
-
-        ctx.fillStyle = '#6366f1';
-        ctx.fillRect(startX, y, barWidth, barHeight);
-
-        ctx.fillStyle = '#fff';
-        ctx.textAlign = 'left';
-        ctx.fillText(feat.val.toFixed(4), startX + barWidth + 8, y + 15);
-      });
-    }
-
-    // Export CSV
-    function exportSummaryCsv() {
-      window.location.href = '/api/reports/export?format=csv';
-    }
-
-    // Init on page load
-    window.addEventListener('DOMContentLoaded', () => {
-      refreshDashboard();
-    });
+    window.addEventListener('DOMContentLoaded', refreshDashboard);
   </script>
 </body>
 </html>
