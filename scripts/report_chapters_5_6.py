@@ -250,3 +250,4 @@ def add_chapter_6(b: CapstoneReportBuilder):
         "The full audit log is cryptographically serialized to `results/acceptance/acceptance_report.json`, verifying that the software platform "
         "is functionally robust, secure, and ready for academic defence."
     )
+

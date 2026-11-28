@@ -261,17 +261,15 @@ def add_references_and_appendices(b: CapstoneReportBuilder):
     # APPENDIX G
     b.add_heading_1("Appendix G – Individual Team Contribution Statement and Guide Verification (Template M)")
     b.add_p(
-        "The team members confirm the following workload breakdown: Shaik Sadik (35% - System Architecture, Ingestion, Baseline, REST API & Dashboard); "
-        "K Abhiram (33% - Successive Halving Engine, Optimization, Pareto Selection, Database); Sri Vardhini (32% - Evaluation Metrics, Explainability, "
-        "Telemetry, Acceptance Harness & Pytest Suite). All code commits and documentation sections have been reviewed and approved by the Faculty Guide."
+        "Formal individual contribution percentages (Shaik Sadik 35%, K Abhiram 33%, Sri Vardhini 32%), owned work packages, "
+        "and faculty guide verification records are fully cataloged in Preliminary Pages under Template M."
     )
 
     # APPENDIX H
     b.add_heading_1("Appendix H – Responsible Use of AI and Digital Tools Disclosure (Template O)")
     b.add_p(
-        "In compliance with university policy, all AI-assisted tools utilized during project execution (Claude 3.7, Google Antigravity, GitHub Codex) "
-        "have been disclosed in Template O (Preliminary Pages). No confidential or proprietary student personal data was exposed. "
-        "All generated software code, mathematical proofs, and diagnostic figures were reviewed, executed, debugged, and verified by the student team."
+        "Disclosures regarding responsible usage of AI-assisted tools (Claude 3.7, Google Antigravity, GitHub Codex), "
+        "human verification protocols, and academic integrity declarations are cataloged in Preliminary Pages under Template O."
     )
 
     # APPENDIX I

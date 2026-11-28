@@ -327,8 +327,6 @@ def build_report():
         col_widths=[1.8, 3.9]
     )
 
-    b.add_figure("report_figures/figure_0_1.png", "Figure 0.1: Project Mechanism and Evidence Boundary (Source: Authors' Synthesis of Implemented Workflow)")
-
     # =========================================================================
     # PRELIMINARY PAGES: TEAM CONTRIBUTIONS & AI DISCLOSURE (Templates M & O)
     # =========================================================================
@@ -481,18 +479,14 @@ def build_report():
 
     b.add_heading_2("List of Figures")
     figures_list = [
-        ("Figure 0.1", "Project Mechanism and Evidence Boundary (Page viii)"),
-        ("Figure 4.1", "Proposed Multi-Fidelity AutoML System Architecture (Page 18)"),
-        ("Figure 4.2", "Successive Halving Progressive Resource Allocation Schedule (Page 20)"),
-        ("Figure 4.3", "End-to-End System Workflow Execution Trace (Page 21)"),
-        ("Figure 4.4", "Dataset Partitioning and Leakage-Safe Preprocessing Pipeline (Page 22)"),
-        ("Figure 6.1", "Verification, Validation, and Acceptance Evidence Flow (Page 33)"),
-        ("Figure 7.1", "Search Runtime Comparison: O2 FLAML (120.05s) vs O3 Proposed (28.78s) (Page 41)"),
-        ("Figure 7.2", "Receiver Operating Characteristic (ROC) Curve on Held-Out Test Set (Page 43)"),
-        ("Figure 7.3", "Constrained Pareto Frontier: Predictive Quality vs Carbon Proxy (Page 44)"),
-        ("Figure 7.4", "Probability Calibration Curve and Reliability Diagram (Page 45)"),
-        ("Figure 7.5", "Test Set Confusion Matrix Evolution: Default 0.50 vs Tuned 0.2045 (Page 46)"),
-        ("Figure 7.6", "Global Permutation Feature Importance on Validation Split (Page 47)")
+        ("Figure 4.1", "Proposed Multi-Fidelity AutoML System Architecture (Chapter 4)"),
+        ("Figure 4.2", "Successive Halving Progressive Resource Allocation Schedule (Chapter 4)"),
+        ("Figure 6.1", "Verification, Validation, and Acceptance Evidence Flow (Chapter 6)"),
+        ("Figure 7.1", "Search Runtime Comparison: O2 FLAML (120.05s) vs O3 Proposed (28.78s) (Chapter 7)"),
+        ("Figure 7.2", "Receiver Operating Characteristic (ROC) Curve on Held-Out Test Set (Chapter 7)"),
+        ("Figure 7.3", "Constrained Pareto Frontier: Predictive Quality vs Carbon Proxy (Chapter 7)"),
+        ("Figure 7.4", "Probability Calibration Curve and Reliability Diagram (Chapter 7)"),
+        ("Figure 7.5", "Global Permutation Feature Importance on Validation Split (Chapter 7)")
     ]
     for fid, fname in figures_list:
         b.add_p(f"{fname}", bold_prefix=f"{fid}: ")

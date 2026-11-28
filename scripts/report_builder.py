@@ -27,7 +27,7 @@ def set_cell_background(cell, hex_color: str):
     shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{hex_color}"/>')
     tcPr.append(shd)
 
-def set_cell_margins(cell, top=100, bottom=100, left=150, right=150):
+def set_cell_margins(cell, top=50, bottom=50, left=90, right=90):
     """Set internal cell padding (in dxa: 20 dxa = 1 pt)."""
     tcPr = cell._tc.get_or_add_tcPr()
     tcMar = parse_xml(
@@ -72,14 +72,14 @@ class CapstoneReportBuilder:
         section.bottom_margin = Inches(1.0)  # 25 mm
 
     def _setup_styles(self):
-        """Configure standard fonts: Times New Roman, 12pt, 1.5 line spacing."""
+        """Configure standard fonts: Times New Roman, 11pt, 1.25 line spacing."""
         styles = self.doc.styles
         normal = styles['Normal']
         normal.font.name = 'Times New Roman'
-        normal.font.size = Pt(12)
+        normal.font.size = Pt(11)
         normal.font.color.rgb = RGBColor(0x22, 0x22, 0x22)
-        normal.paragraph_format.line_spacing = 1.5
-        normal.paragraph_format.space_after = Pt(6)
+        normal.paragraph_format.line_spacing = 1.25
+        normal.paragraph_format.space_after = Pt(3)
         normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
     def add_chapter_title(self, chapter_num: str, title: str):
@@ -87,57 +87,57 @@ class CapstoneReportBuilder:
         self.doc.add_page_break()
         p = self.doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_before = Pt(18)
-        p.paragraph_format.space_after = Pt(4)
+        p.paragraph_format.space_before = Pt(8)
+        p.paragraph_format.space_after = Pt(2)
         run_ch = p.add_run(f"CHAPTER {chapter_num}\n")
         run_ch.font.name = 'Times New Roman'
-        run_ch.font.size = Pt(16)
+        run_ch.font.size = Pt(14)
         run_ch.font.bold = True
         run_ch.font.color.rgb = RGBColor(0x11, 0x18, 0x27)
 
         run_title = p.add_run(title.upper())
         run_title.font.name = 'Times New Roman'
-        run_title.font.size = Pt(15)
+        run_title.font.size = Pt(13)
         run_title.font.bold = True
         run_title.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79) # Deep Navy Accent
 
         # Divider line
         p_div = self.doc.add_paragraph()
         p_div.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_div.paragraph_format.space_after = Pt(16)
-        run_div = p_div.add_run("―" * 40)
+        p_div.paragraph_format.space_after = Pt(8)
+        run_div = p_div.add_run("―" * 35)
         run_div.font.color.rgb = RGBColor(0x64, 0x74, 0x8B)
 
     def add_heading_1(self, text: str):
         p = self.doc.add_paragraph()
-        p.paragraph_format.space_before = Pt(14)
-        p.paragraph_format.space_after = Pt(5)
-        p.paragraph_format.keep_with_next = True
-        run = p.add_run(text)
-        run.font.name = 'Times New Roman'
-        run.font.size = Pt(13.5)
-        run.font.bold = True
-        run.font.color.rgb = RGBColor(0x0F, 0x29, 0x4A)
-
-    def add_heading_2(self, text: str):
-        p = self.doc.add_paragraph()
-        p.paragraph_format.space_before = Pt(10)
-        p.paragraph_format.space_after = Pt(3)
-        p.paragraph_format.keep_with_next = True
-        run = p.add_run(text)
-        run.font.name = 'Times New Roman'
-        run.font.size = Pt(12)
-        run.font.bold = True
-        run.font.color.rgb = RGBColor(0x1E, 0x3A, 0x8A)
-
-    def add_heading_3(self, text: str):
-        p = self.doc.add_paragraph()
-        p.paragraph_format.space_before = Pt(8)
+        p.paragraph_format.space_before = Pt(7)
         p.paragraph_format.space_after = Pt(2)
         p.paragraph_format.keep_with_next = True
         run = p.add_run(text)
         run.font.name = 'Times New Roman'
         run.font.size = Pt(12)
+        run.font.bold = True
+        run.font.color.rgb = RGBColor(0x0F, 0x29, 0x4A)
+
+    def add_heading_2(self, text: str):
+        p = self.doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(5)
+        p.paragraph_format.space_after = Pt(2)
+        p.paragraph_format.keep_with_next = True
+        run = p.add_run(text)
+        run.font.name = 'Times New Roman'
+        run.font.size = Pt(11)
+        run.font.bold = True
+        run.font.color.rgb = RGBColor(0x1E, 0x3A, 0x8A)
+
+    def add_heading_3(self, text: str):
+        p = self.doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(4)
+        p.paragraph_format.space_after = Pt(1)
+        p.paragraph_format.keep_with_next = True
+        run = p.add_run(text)
+        run.font.name = 'Times New Roman'
+        run.font.size = Pt(10.5)
         run.font.bold = True
         run.font.italic = True
         run.font.color.rgb = RGBColor(0x33, 0x41, 0x55)
@@ -145,50 +145,51 @@ class CapstoneReportBuilder:
     def add_p(self, text: str, bold_prefix: str = ""):
         p = self.doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        p.paragraph_format.space_after = Pt(3)
         if bold_prefix:
             r_pre = p.add_run(bold_prefix)
             r_pre.font.name = 'Times New Roman'
-            r_pre.font.size = Pt(12)
+            r_pre.font.size = Pt(11)
             r_pre.font.bold = True
             r_pre.font.color.rgb = RGBColor(0x0F, 0x17, 0x2A)
         r_text = p.add_run(text)
         r_text.font.name = 'Times New Roman'
-        r_text.font.size = Pt(12)
+        r_text.font.size = Pt(11)
         return p
 
     def add_bullet(self, text: str, bold_prefix: str = ""):
         p = self.doc.add_paragraph(style='List Bullet')
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-        p.paragraph_format.space_after = Pt(4)
+        p.paragraph_format.space_after = Pt(2)
         if bold_prefix:
             r_pre = p.add_run(bold_prefix)
             r_pre.font.name = 'Times New Roman'
-            r_pre.font.size = Pt(12)
+            r_pre.font.size = Pt(11)
             r_pre.font.bold = True
         r_text = p.add_run(text)
         r_text.font.name = 'Times New Roman'
-        r_text.font.size = Pt(12)
+        r_text.font.size = Pt(11)
         return p
 
-    def add_figure(self, img_path: str, caption: str, width=Inches(5.5)):
+    def add_figure(self, img_path: str, caption: str, width=Inches(4.2)):
         full_path = REPO_ROOT / img_path
         if not full_path.exists():
             print(f"[WARN] Image not found: {full_path}")
             return
         p_img = self.doc.add_paragraph()
         p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_img.paragraph_format.space_before = Pt(10)
-        p_img.paragraph_format.space_after = Pt(4)
+        p_img.paragraph_format.space_before = Pt(5)
+        p_img.paragraph_format.space_after = Pt(2)
         p_img.paragraph_format.keep_with_next = True
         run_img = p_img.add_run()
         run_img.add_picture(str(full_path), width=width)
 
         p_cap = self.doc.add_paragraph()
         p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_cap.paragraph_format.space_after = Pt(12)
+        p_cap.paragraph_format.space_after = Pt(6)
         run_cap = p_cap.add_run(caption)
         run_cap.font.name = 'Times New Roman'
-        run_cap.font.size = Pt(10)
+        run_cap.font.size = Pt(9)
         run_cap.font.bold = True
         run_cap.font.color.rgb = RGBColor(0x33, 0x41, 0x55)
 
@@ -196,12 +197,12 @@ class CapstoneReportBuilder:
         """Add styled table with standard caption above."""
         p_cap = self.doc.add_paragraph()
         p_cap.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        p_cap.paragraph_format.space_before = Pt(12)
-        p_cap.paragraph_format.space_after = Pt(4)
+        p_cap.paragraph_format.space_before = Pt(6)
+        p_cap.paragraph_format.space_after = Pt(2)
         p_cap.paragraph_format.keep_with_next = True
         run_cap = p_cap.add_run(title)
         run_cap.font.name = 'Times New Roman'
-        run_cap.font.size = Pt(10.5)
+        run_cap.font.size = Pt(9.5)
         run_cap.font.bold = True
         run_cap.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
 
@@ -215,14 +216,14 @@ class CapstoneReportBuilder:
         for i, header_text in enumerate(headers):
             cell = hdr_cells[i]
             set_cell_background(cell, "1F4E79") # Deep Navy
-            set_cell_margins(cell, top=120, bottom=120, left=140, right=140)
+            set_cell_margins(cell, top=50, bottom=50, left=70, right=70)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = 1.0
             run = p.add_run(header_text)
             run.font.name = 'Times New Roman'
-            run.font.size = Pt(10)
+            run.font.size = Pt(8.5)
             run.font.bold = True
             run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
 
@@ -233,17 +234,14 @@ class CapstoneReportBuilder:
             for c_idx, cell_value in enumerate(row_data):
                 cell = row_cells[c_idx]
                 set_cell_background(cell, bg_color)
-                set_cell_margins(cell, top=80, bottom=80, left=120, right=120)
+                set_cell_margins(cell, top=35, bottom=35, left=60, right=60)
                 p = cell.paragraphs[0]
                 p.paragraph_format.space_after = Pt(0)
-                p.paragraph_format.line_spacing = 1.15
-                if c_idx == 0:
-                    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-                else:
-                    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                p.paragraph_format.line_spacing = 1.02
+                p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                 run = p.add_run(str(cell_value))
                 run.font.name = 'Times New Roman'
-                run.font.size = Pt(9.5)
+                run.font.size = Pt(8)
                 run.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
 
         # Set column widths if provided
@@ -254,7 +252,7 @@ class CapstoneReportBuilder:
 
         p_spacer = self.doc.add_paragraph()
         p_spacer.paragraph_format.space_before = Pt(0)
-        p_spacer.paragraph_format.space_after = Pt(6)
+        p_spacer.paragraph_format.space_after = Pt(2)
         p_spacer.text = ""
 
     def save(self, filepath: str):
@@ -264,3 +262,4 @@ class CapstoneReportBuilder:
         print(f"[SUCCESS] Saved final report document to: {full_path}")
 
 print("Report builder module initialized successfully.")
+

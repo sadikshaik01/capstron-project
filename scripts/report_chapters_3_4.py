@@ -133,17 +133,18 @@ def add_chapter_4(b: CapstoneReportBuilder):
 
     b.add_heading_1("4.3 End-to-End System Workflow")
     b.add_p(
-        "The end-to-end operational execution trace transitions through 10 deterministic states from raw data ingestion to customer inference. "
-        "Figure 4.3 illustrates the end-to-end workflow execution trace."
+        "The end-to-end operational execution trace transitions through 10 deterministic states: (1) CSV file ingestion and schema assertion; "
+        "(2) Target leakage elimination via mandatory 'duration' exclusion; (3) Stratified 64/16/20 disjoint partitioning; (4) Train-only "
+        "transformer pipeline fitting; (5) Multi-fidelity candidate initialization (N_0 = 12); (6) Successive Halving rung progression "
+        "(12.5% -> 100%) with 50% pruning per rung; (7) Constraint verification and Pareto frontier extraction; (8) Validation-based "
+        "decision threshold optimization (F1 maximization); (9) Frozen model bundle serialization; and (10) Single-touch held-out test evaluation."
     )
-    b.add_figure("report_figures/figure_4_3.png", "Figure 4.3: End-to-End System Workflow Execution Trace (Source: Authors' Synthesis)")
 
     b.add_heading_1("4.4 Dataset Architecture, Splitting and Preprocessing Flow")
     b.add_p(
         "To ensure uncompromising scientific validity, the 45,211 benchmark records are partitioned using a 3-way stratified split. "
-        "Figure 4.4 details the data partition and preprocessing pipeline."
+        "Table 4.1 summarizes the exact sample allocations across all partitions."
     )
-    b.add_figure("report_figures/figure_4_4.png", "Figure 4.4: Dataset Partition and Preprocessing Flow (Source: Authors' Synthesis)")
 
     b.add_table_data(
         title="Table 4.1: Deterministic Stratified Dataset Partitioning Protocol (Seed=42)",
@@ -225,3 +226,4 @@ def add_chapter_4(b: CapstoneReportBuilder):
         "and 25% data rungs, the orchestrator achieves a 4.17x runtime acceleration but risks discarding complex ensemble models that only exhibit "
         "superiority on massive data. This trade-off is made fully visible in our experimental analysis."
     )
+

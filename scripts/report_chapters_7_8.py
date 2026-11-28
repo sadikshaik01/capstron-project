@@ -102,15 +102,13 @@ def add_chapter_7(b: CapstoneReportBuilder):
         col_widths=[1.5, 1.4, 1.4, 1.5]
     )
 
-    b.add_figure("results/plots/o3_multifidelity_20261127T061540Z_ad02e245/confusion_matrix.png", "Figure 7.5: Confusion Matrix Evolution on Test Split: Default (0.50) vs Optimal (0.2045)")
-
     b.add_heading_2("7.4.2 Global Permutation Feature Importance")
     b.add_p(
-        "Figure 7.6 details the global permutation feature importance on the validation set. The top predictive drivers are: "
+        "Figure 7.5 details the global permutation feature importance on the validation set. The top predictive drivers are: "
         "(1) `poutcome` (outcome of previous marketing campaign, mean importance +0.038); (2) `month` (last contact month, +0.024); "
         "(3) `age` (+0.016); (4) `contact` (communication type, +0.012); and (5) `balance` (average yearly bank balance, +0.009)."
     )
-    b.add_figure("results/plots/o3_multifidelity_20261127T061540Z_ad02e245/feature_importance.png", "Figure 7.6: Global Permutation Feature Importance on Validation Split")
+    b.add_figure("results/plots/o3_multifidelity_20261127T061540Z_ad02e245/feature_importance.png", "Figure 7.5: Global Permutation Feature Importance on Validation Split")
 
     b.add_heading_1("7.5 Selected O3 Model Hyperparameters and Architecture")
     b.add_table_data(
@@ -226,3 +224,4 @@ def add_chapter_8(b: CapstoneReportBuilder):
         "Future translation into production enterprise environments involves: (1) Containerizing the backend with Docker; (2) Adding JWT authentication; "
         "(3) Connecting to live PostgreSQL database clusters; and (4) Establishing continuous model monitoring for feature drift using Evidently AI."
     )
+
